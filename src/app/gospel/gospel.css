@@ -148,7 +148,7 @@ body:has(.gospel-page)>.gold-border{height:3px;}
 .bible-reading-top{grid-template-columns:1fr;gap:12px;}
 .bible-reading-top .bible-highlight-tools{text-align:left;}
 .bible-highlight-popup[hidden]{display:none!important;}
-.bible-reading-top .bible-highlight-popup{position:fixed;z-index:1000;display:flex;gap:2px;padding:6px;background:#fffdf5;border:1px solid #a48c50;border-radius:14px;box-shadow:0 6px 24px #0005;}
+.bible-reading-panel .bible-highlight-popup{position:fixed;z-index:1000;display:flex;gap:2px;padding:6px;background:#fffdf5;border:1px solid #a48c50;border-radius:14px;box-shadow:0 6px 24px #0005;}
 .bible-highlight-tools .bible-highlight-popup button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:8px;margin:0;border:0;border-radius:50%;background:transparent;color:#263348;}
 .bible-highlight-tools .bible-highlight-popup button:hover{background:#eae5d8;}
 .bible-highlight-popup button span{display:block;width:25px;height:25px;border-radius:50%;border:1px solid #0003;background:var(--highlight-color);}
@@ -172,3 +172,5 @@ body:has(.gospel-page)>.gold-border{height:3px;}
 .bible-passage-flow sup{font-size:.65em;line-height:0;vertical-align:super;}
 .bible-passage-flow .bible-verse-number{font:600 1em Arial,sans-serif;margin:0;text-decoration:none;}
 .bible-passage-flow p{display:inline;}
+
+.bible-reading-panel > .bible-highlight-tools{margin:24px 0 0;text-align:left;}
