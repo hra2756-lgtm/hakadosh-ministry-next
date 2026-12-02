@@ -77,6 +77,10 @@ const nextConfig = {
         headers: youtubeHeaders
       },
       {
+        source: '/music',
+        headers: youtubeHeaders
+      },
+      {
         source: '/contact',
         headers: contactHeaders
       },

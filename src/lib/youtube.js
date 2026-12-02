@@ -2,6 +2,15 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { fetchPlaylistVideos, fetchChannelStatistics, fetchChannelVideos } from './youtube-data.mjs'
 
+const cachedMusic = unstable_cache(async () => ({
+  videos: await fetchPlaylistVideos({playlistId:'PLWgcmr3svIpo',curatedMusic:true,apiKey:process.env.YOUTUBE_API_KEY}),
+  fetchedAt:Date.now(),
+}), ['hakadosh-music-playlist-v1'], {revalidate:3600})
+export async function getMusicPlaylist(){
+  try{const result=await cachedMusic();if(Date.now()-result.fetchedAt>86400000)throw Error('expired');return {...result,unavailable:false}}
+  catch{return {videos:[],unavailable:true}}
+}
+
 // Only sanitized public results are cached. Neither the secret nor request
 // headers are cache arguments or stored fetch responses.
 const cachedPlaylist = unstable_cache(async (playlistId, channelId) => ({

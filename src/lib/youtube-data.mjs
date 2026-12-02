@@ -42,7 +42,7 @@ export async function fetchChannelStatistics({ channelId, apiKey, fetchImpl = fe
   }
 }
 
-export async function fetchPlaylistVideos({ playlistId, channelId, apiKey, fetchImpl = fetch }) {
+export async function fetchPlaylistVideos({ playlistId, channelId, apiKey, fetchImpl = fetch, curatedMusic = false }) {
   const request = youtubeRequest(apiKey, fetchImpl)
 
   const ids = new Set()
@@ -71,7 +71,7 @@ export async function fetchPlaylistVideos({ playlistId, channelId, apiKey, fetch
     if (!Array.isArray(data.items)) throw new Error('YOUTUBE_INVALID_RESPONSE')
     for (const item of data.items) {
       const snippet = item.snippet
-      if (!ids.has(item.id) || snippet?.channelId !== channelId || item.status?.privacyStatus !== 'public') continue
+      if (!ids.has(item.id) || !snippet || (!curatedMusic && snippet.channelId !== channelId) || item.status?.privacyStatus !== 'public') continue
       if (snippet.liveBroadcastContent === 'upcoming' || !Number.isFinite(Date.parse(snippet.publishedAt))) continue
       const thumbnails = snippet.thumbnails ?? {}
       const candidate = thumbnails.maxres?.url ?? thumbnails.high?.url ?? thumbnails.medium?.url ?? thumbnails.default?.url
@@ -81,13 +81,13 @@ export async function fetchPlaylistVideos({ playlistId, channelId, apiKey, fetch
         if (url.protocol === 'https:' && url.hostname === 'i.ytimg.com') thumbnail = url.href
       } catch { /* A missing thumbnail must not hide an otherwise valid video. */ }
       videos.push({
-        id: item.id, title: snippet.title, publishedAt: snippet.publishedAt,
+        id: item.id, title: snippet.title, publishedAt: snippet.publishedAt, channelTitle: snippet.channelTitle,
         thumbnail, embeddable: item.status.embeddable === true,
         duration: durationLabel(item.contentDetails?.duration),
       })
     }
   }
-  return videos.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.id.localeCompare(b.id))
+  return curatedMusic ? videos.sort((a,b)=>allIds.indexOf(a.id)-allIds.indexOf(b.id)) : videos.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.id.localeCompare(b.id))
 }
 
 // Use each channel's complete uploads collection for assistant title search,

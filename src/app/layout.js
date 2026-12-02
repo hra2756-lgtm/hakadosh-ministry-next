@@ -1,5 +1,7 @@
 import './globals.css'
 import './chat.css'
+import './legal.css'
+import { SiteFooter } from './components/site-footer'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getLanguage } from '../lib/language'
@@ -70,6 +72,7 @@ export default async function RootLayout({ children }) {
         <main className="page-content">
           {children}
         </main>
+        <SiteFooter language={language} />
         {assistantEnabled() && <MinistryChat language={language} />}
       </body>
     </html>
