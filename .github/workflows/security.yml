@@ -38,6 +38,9 @@ jobs:
       - name: Run lint
         run: npm run lint
 
+      - name: Validate curated music playlist
+        run: node --test scripts/music.test.mjs
+
       - name: Run build
         run: npm run build
 
