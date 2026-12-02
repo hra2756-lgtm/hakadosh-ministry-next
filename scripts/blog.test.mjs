@@ -47,7 +47,9 @@ test('links and images cannot introduce executable URLs or arbitrary media origi
   assert.equal(youtubeUrl('https://youtu.be/example'), 'https://youtu.be/example')
   assert.equal(imageUrl({ _ref: 'https://evil.example/image.png' }, config), null)
   assert.equal(imageUrl({ _ref: 'image-abcd-1200x800-svg' }, config), null)
-  assert.match(imageUrl({ _ref: 'image-abcd-1200x800-jpg' }, config), /^https:\/\/cdn.sanity.io\/images\/2a3jhsqe\/development\//)
+  const image = new URL(imageUrl({ _ref: 'image-abcd-1200x800-jpg' }, config))
+  assert.equal(image.origin, 'https://cdn.sanity.io')
+  assert.ok(image.pathname.startsWith('/images/2a3jhsqe/development/'))
 })
 
 test('outages are distinct from empty results and do not expose provider errors', async () => {
