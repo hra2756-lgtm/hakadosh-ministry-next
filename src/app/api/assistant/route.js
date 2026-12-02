@@ -1,3 +1,4 @@
+import { readBoundedJson } from '../../../lib/read-bounded-json.mjs'
 import { assistantEnabled, validateChat, formatAnswer, uncertainAnswer } from '../../../lib/assistant-data.mjs'
 import { assistantKnowledge } from '../../../lib/assistant-knowledge'
 import { assistantConnection, assistantOrigin, assistantRate } from '../../../lib/assistant-production.mjs'
@@ -20,18 +21,9 @@ export async function POST(request) {
   state.busy = true; state.count++
   try {
     if (process.env.VERCEL && !await assistantRate(request)) return reply({ error: 'rate_limit' }, 429)
-    const reader = request.body?.getReader()
-    if (!reader) return reply({ error: 'invalid' }, 400)
-    const parts = []; let size = 0
-    while (true) {
-      const { done, value } = await reader.read(); if (done) break
-      size += value.byteLength
-      if (size > 24000) { await reader.cancel(); return reply({ error: 'too_large' }, 413) }
-      parts.push(value)
-    }
     let chat
-    try { chat = validateChat(JSON.parse(Buffer.concat(parts).toString('utf8'))) }
-    catch { return reply({ error: 'invalid' }, 400) }
+    try { chat = validateChat(await readBoundedJson(request, 24000)) }
+    catch (error) { return reply({ error: 'invalid' }, error.message === 'body-timeout' ? 408 : error.message === 'body-size' ? 413 : 400) }
     const recentUserText = chat.messages.filter(m => m.role === 'user').slice(-2).map(m => m.content).join('\n')
     const sources = await assistantKnowledge(recentUserText, chat.language)
     // Fixed server destination; credentials and source selection never reach the browser.

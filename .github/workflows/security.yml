@@ -1,6 +1,9 @@
 name: Security Checks
 
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13 * * *'
   push:
     branches: [main, test]
   pull_request:
@@ -8,6 +11,9 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
 
 jobs:
   security:
@@ -33,7 +39,7 @@ jobs:
         run: npm run test:security-audit
 
       - name: Validate assistant protections
-        run: node --test scripts/assistant.test.mjs scripts/assistant-content.test.mjs scripts/assistant-bible-search.test.mjs
+        run: node --test scripts/assistant.test.mjs scripts/assistant-content.test.mjs scripts/assistant-bible-search.test.mjs scripts/body-limits.test.mjs
 
       - name: Run lint
         run: npm run lint
