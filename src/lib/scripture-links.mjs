@@ -97,3 +97,38 @@ export function postScriptureQuotations(blocks, language = 'en') {
   }
   return quotes
 }
+
+// Keep quote insertion positions in the original Portable Text, including soft
+// line breaks and references split across differently formatted spans.
+export function inlineScriptureBlocks(blocks, language = 'en') {
+  const quotes = new Map(postScriptureQuotations(blocks, language).map(q => [q.href, q]))
+  let active = false
+  return blocks.flatMap(block => {
+    if (block._type !== 'block') return [block]
+    const text = (block.children || []).map(c => c._type === 'span' ? c.text || '' : '\n').join('')
+    const heading = /^[\t ]*(?:Scriptures|Escrituras)[\t ]*:/im.exec(text)
+    const start = active ? 0 : heading ? heading.index + heading[0].length : Infinity
+    if (heading) active = true
+    const links = findScriptureLinks(text, language).filter(link => link.start >= start && quotes.has(link.href))
+    if (!links.length) return [block]
+    function slice(from, to, suffix, quote) {
+      let offset = 0
+      const children = (block.children || []).flatMap(child => {
+        const length = child._type === 'span' ? (child.text || '').length : 1
+        const begin = offset; offset += length
+        if (offset <= from || begin >= to) return []
+        return child._type === 'span' ? [{...child, text: child.text.slice(Math.max(0,from-begin),Math.min(length,to-begin))}] : [child]
+      })
+      return {...block, _key: (block._key || 'section') + '-' + suffix, children, scriptureQuote: quote}
+    }
+    const result = []; let cursor = 0
+    for (const link of links) {
+      const quote = quotes.get(link.href)
+      if (!quote) continue
+      result.push(slice(cursor,link.end,result.length,quote)); cursor = link.end
+      quotes.delete(link.href)
+    }
+    if (cursor < text.length) result.push(slice(cursor,text.length,result.length))
+    return result
+  })
+}

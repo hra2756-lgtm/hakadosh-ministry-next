@@ -15,3 +15,21 @@ test('Spanish separate blocks, casing, duplicate references and strict heading b
   for (const heading of ['Escrituras', 'I mention Scriptures:', 'Other heading:']) assert.deepEqual(postScriptureQuotations([block(heading), block('Juan 3:16')], 'es'), [])
   assert.deepEqual(postScriptureQuotations([block('Scriptures: Psalm 91; John 99:1')]), [])
 })
+
+import { inlineScriptureBlocks } from '../src/lib/scripture-links.mjs'
+test('quotes immediately follow each reference, preserving split-span formatting', () => {
+ const out=inlineScriptureBlocks([block('Story John 3:16\nScript','ures:\nJohn 3:16\nPsalm 23:1-2')])
+ assert.equal(out.filter(b=>b.scriptureQuote).length,2)
+ assert.match(out[0].children.map(c=>c.text).join(''),/John 3:16$/)
+ assert.equal(out[0].scriptureQuote.rows[0].book,'JHN')
+ assert.match(out[1].children.map(c=>c.text).join(''),/Psalm 23:1-2$/)
+ assert.ok(out[0].children.every(c=>c.marks.includes('strong')))
+ for(const title of ['Scriptures','Escrituras','I mention Scriptures:']) assert.ok(inlineScriptureBlocks([block(title),block('John 3:16')]).every(b=>!b.scriptureQuote))
+ assert.ok(inlineScriptureBlocks([block('Scriptures:'),block('Daniel 10:23')]).every(b=>!b.scriptureQuote))
+})
+test('Spanish list references retain their list metadata and nearby quotes',()=>{
+ const out=inlineScriptureBlocks([block('Escrituras:'),{...block('Juan 3:16'),listItem:'bullet'},{...block('Salmo 23:1'),listItem:'bullet'}],'es')
+ assert.equal(out[1].listItem,'bullet')
+ assert.equal(out[1].scriptureQuote.rows[0].book,'JHN')
+ assert.equal(out[2].scriptureQuote.rows[0].book,'PSA')
+})

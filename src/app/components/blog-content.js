@@ -1,7 +1,7 @@
 import { isNewTestament } from '../../lib/bible.mjs'
 /* eslint-disable @next/next/no-img-element -- Sanity CDN URLs are validated; images need no browser JavaScript. */
 import { safeHttpsUrl } from '../../lib/blog-data.mjs'
-import { scriptureSegments, postScriptureQuotations } from '../../lib/scripture-links.mjs'
+import { scriptureSegments, inlineScriptureBlocks } from '../../lib/scripture-links.mjs'
 
 export function BlogImage({ post, priority = false }) {
   return post.image ? <img className="blog-image" src={post.image} alt={post.alt} loading={priority ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" /> : null
@@ -33,9 +33,9 @@ function spans(block, language) {
   })
 }
 
-function ScriptureQuotes({ blocks, language }) {
+function ScriptureQuotes({ quotes, language }) {
   const version = language === 'es' ? 'BES' : 'BSB'
-  return postScriptureQuotations(blocks, language).map(quote => <aside data-testament={isNewTestament(quote.rows[0].book) ? 'new' : 'old'} className="blog-scripture-quote" key={quote.href} aria-label={`${quote.reference} (${version})`}>
+  return quotes.map(quote => <aside data-testament={isNewTestament(quote.rows[0].book) ? 'new' : 'old'} className="blog-scripture-quote" key={quote.href} aria-label={`${quote.reference} (${version})`}>
     <div className="blog-scripture-caption"><a href={quote.href}>{quote.reference}</a><span>{version}</span></div>
     <blockquote>{quote.rows.map(row => <p key={row.key}><sup aria-label={row.reference}>{row.verse}</sup> {row.text}</p>)}</blockquote>
     <a className="blog-scripture-read" href={quote.href}>{language === 'es' ? 'Leer en la Biblia' : 'Read in the Bible'} →</a>
@@ -44,6 +44,7 @@ function ScriptureQuotes({ blocks, language }) {
 
 export function BlogBody({ blocks, language = 'en' }) {
   const elements = []
+  blocks = inlineScriptureBlocks(blocks, language)
   // Render only supported Portable Text nodes. Never interpret author text as HTML.
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i]
@@ -51,7 +52,7 @@ export function BlogBody({ blocks, language = 'en' }) {
     if (block.listItem === 'bullet' || block.listItem === 'number') {
       const items = []
       const kind = block.listItem
-      do { items.push(<li key={i}>{spans(blocks[i], language)}</li>); i++ }
+      do { items.push(<li key={i}>{spans(blocks[i], language)}{blocks[i].scriptureQuote && <ScriptureQuotes quotes={[blocks[i].scriptureQuote]} language={language} />}</li>); i++ }
       while (i < blocks.length && blocks[i]._type === 'block' && blocks[i].listItem === kind)
       i--
       const List = kind === 'number' ? 'ol' : 'ul'
@@ -59,7 +60,8 @@ export function BlogBody({ blocks, language = 'en' }) {
     } else {
       const Tag = ['h2', 'h3', 'blockquote'].includes(block.style) ? block.style : 'p'
       elements.push(<Tag key={block._key || i}>{spans(block, language)}</Tag>)
+      if (block.scriptureQuote) elements.push(<ScriptureQuotes key={'quote-'+i} quotes={[block.scriptureQuote]} language={language} />)
     }
   }
-  return <div className="blog-prose">{elements}<ScriptureQuotes blocks={blocks} language={language} /></div>
+  return <div className="blog-prose">{elements}</div>
 }
