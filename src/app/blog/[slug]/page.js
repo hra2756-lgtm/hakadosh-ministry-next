@@ -38,7 +38,7 @@ export default async function PostPage({ params }) {
     </header>
     <BlogImage post={post} priority />
     <div lang={post.language}><BlogBody blocks={post.body} language={post.language} /></div>
-    {post.video && <p className="blog-video"><a className="hero-button hero-button-secondary" href={post.video} target="_blank" rel="noopener noreferrer">{text.video} ↗</a></p>}
+    {post.resourceLink && <p className="blog-video"><a className="hero-button hero-button-secondary" href={post.resourceLink} target="_blank" rel="noopener noreferrer">{text.resource} ↗</a></p>}
     <BlogActions post={post} text={text} />
   </article>
 }

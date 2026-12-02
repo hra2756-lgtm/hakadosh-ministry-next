@@ -45,11 +45,12 @@ export function localizePost(post, language = 'en', config = blogConfig()) {
     image: imageUrl(post.image?.asset, config),
     alt: post.image?.alt?.[contentLanguage] || '',
     video: youtubeUrl(post.videoUrl),
+    resourceLink: safeHttpsUrl(post.resourceLinks?.[contentLanguage]) || youtubeUrl(post.videoUrl),
   }
 }
 
 const filter = `_type == "post" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && defined(slug.current) && defined(publishedAt) && ((defined(title.en) && count(body.en) > 0) || (defined(title.es) && count(body.es) > 0))`
-const projection = '{_id,"slug":slug.current,title,excerpt,body,publishedAt,category,image,videoUrl}'
+const projection = '{_id,"slug":slug.current,title,excerpt,body,publishedAt,category,image,videoUrl,resourceLinks}'
 
 export function listQuery(page) {
   const start = (page - 1) * BLOG_PAGE_SIZE

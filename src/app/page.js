@@ -30,19 +30,6 @@ export default async function HomePage() {
 
       <section className="hero-section">
         <div className="hero-inner daily-verses">
-          <a href={passageHref(spanishVerse.book, spanishVerse.chapter, spanishVerse.verse, 'es')} data-testament={isNewTestament(spanishVerse.book) ? 'new' : 'old'} className="hero-verse-box daily-verse-link" lang="es" aria-labelledby="spanish-verse-title">
-            <h2 className="verse-label" id="spanish-verse-title">Verso del Día:</h2>
-
-            <p className="hero-verse">
-              &ldquo;{spanishVerse.text}&rdquo;
-            </p>
-
-            <span className="hero-verse-ref">
-              {spanishVerse.reference} (BES)
-            </span>
-            <span className="daily-verse-read">Leer el pasaje →</span>
-          </a>
-
           <a href={passageHref(verseOfTheDay.book, verseOfTheDay.chapter, verseOfTheDay.verse, 'en')} data-testament={isNewTestament(verseOfTheDay.book) ? 'new' : 'old'} className="hero-verse-box daily-verse-link" lang="en" aria-labelledby="english-verse-title">
             <h2 className="verse-label" id="english-verse-title">Verse of the Day:</h2>
 
@@ -54,6 +41,19 @@ export default async function HomePage() {
               {verseOfTheDay.reference} (BSB)
             </span>
             <span className="daily-verse-read">Read the passage →</span>
+          </a>
+
+          <a href={passageHref(spanishVerse.book, spanishVerse.chapter, spanishVerse.verse, 'es')} data-testament={isNewTestament(spanishVerse.book) ? 'new' : 'old'} className="hero-verse-box daily-verse-link" lang="es" aria-labelledby="spanish-verse-title">
+            <h2 className="verse-label" id="spanish-verse-title">Verso del Día:</h2>
+
+            <p className="hero-verse">
+              &ldquo;{spanishVerse.text}&rdquo;
+            </p>
+
+            <span className="hero-verse-ref">
+              {spanishVerse.reference} (BES)
+            </span>
+            <span className="daily-verse-read">Leer el pasaje →</span>
           </a>
         </div>
       </section>
