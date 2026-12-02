@@ -78,7 +78,7 @@ export function postScriptureQuotations(blocks, language = 'en') {
   const text = blocks.filter(block => block._type === 'block').map(block =>
     (block.children || []).map(child => child._type === 'span' ? child.text || '' : '\n').join('')
   ).join('\n')
-  const heading = /^[\t ]*(?:Scriptures|Escrituras)[\t ]*:/im.exec(text)
+  const heading = /(?<![\p{L}\p{N}_])(?:Scriptures|Escrituras)[\t \u00a0]*:/iu.exec(text)
   if (!heading) return []
   const section = text.slice(heading.index + heading[0].length)
   const seen = new Set()
@@ -106,7 +106,7 @@ export function inlineScriptureBlocks(blocks, language = 'en') {
   return blocks.flatMap(block => {
     if (block._type !== 'block') return [block]
     const text = (block.children || []).map(c => c._type === 'span' ? c.text || '' : '\n').join('')
-    const heading = /^[\t ]*(?:Scriptures|Escrituras)[\t ]*:/im.exec(text)
+    const heading = /(?<![\p{L}\p{N}_])(?:Scriptures|Escrituras)[\t \u00a0]*:/iu.exec(text)
     const start = active ? 0 : heading ? heading.index + heading[0].length : Infinity
     if (heading) active = true
     const links = findScriptureLinks(text, language).filter(link => link.start >= start && quotes.has(link.href))
