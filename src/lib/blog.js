@@ -10,3 +10,9 @@ export const getBlogPage = cache(async page => {
 
 export const getBlogPost = cache(async slug => validSlug(slug)
   ? fetchBlog(blogConfig(), postQuery(slug)) : { ok: true, result: null })
+
+export const getBlogCatalog = cache(async () => {
+  const { readPublishedPosts } = await import('./assistant-content.mjs')
+  const result = await readPublishedPosts(request => fetchBlog(blogConfig(),request))
+  return {ok:result.complete,posts:result.posts}
+})

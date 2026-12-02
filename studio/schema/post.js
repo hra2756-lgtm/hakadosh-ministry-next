@@ -57,14 +57,11 @@ export const post = defineType({
       fields: [localized('alt', 'Image description / Descripción de la imagen', 'string')],
       validation: rule => rule.custom(value => !value?.asset || value.alt?.en?.trim() || value.alt?.es?.trim() ? true : 'Add an image description in English or Spanish.'),
     }),
-    defineField({ name: 'videoUrl', title: 'YouTube video (optional)', type: 'url',
-      description: 'Readers can open this video on YouTube.',
-      validation: rule => rule.uri({ scheme: ['https'] }).custom(value => {
-        if (!value) return true
-        try { return ['youtube.com', 'www.youtube.com', 'youtu.be'].includes(new URL(value).hostname) || 'Use a YouTube link.' }
-        catch { return 'Use a valid YouTube URL.' }
-      }),
+    localized('resourceLinks', 'Accompanying link / Enlace complementario', 'url', {
+      description: 'Any HTTPS website, article, video or resource. / Cualquier sitio, artículo, video o recurso HTTPS.',
+      validation: rule => rule.uri({scheme: ['https']}),
     }),
+    defineField({name: 'videoUrl', title: 'Previous YouTube link', type: 'url', hidden: true}),
   ],
   validation: rule => rule.custom(doc => {
     const complete = language => doc?.title?.[language]?.trim() && doc?.body?.[language]?.some(block => block.children?.some(child => child.text?.trim()))

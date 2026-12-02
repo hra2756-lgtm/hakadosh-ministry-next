@@ -1,43 +1,56 @@
+import Link from 'next/link'
 import { getPageMetadata, getLanguage } from '../../lib/language'
-import { getBlogPage } from '../../lib/blog'
+import { getBlogCatalog } from '../../lib/blog'
 import { localizePost, pageNumber, BLOG_PAGE_SIZE } from '../../lib/blog-data.mjs'
+import { blogFilters, filterBlogPosts } from '../../lib/blog-search.mjs'
 import { blogText } from '../../lib/blog-translations.mjs'
 import { BlogDate, BlogImage } from '../components/blog-content'
 import { BlogActions } from '../components/blog-actions'
 
-export async function generateMetadata() {
-  return getPageMetadata('blog')
+export async function generateMetadata() { return getPageMetadata('blog') }
+function Card({post,featured,text,language,tone}) {
+ return <article data-tone={tone} className={`blog-card${featured?' blog-featured':' blog-compact'}`}>
+  <BlogImage post={post} priority={featured}/><div className="blog-card-content">
+  {featured&&<p className="content-eyebrow">{text.latest}</p>}
+  <div className="blog-meta"><span>{text.categories[post.category]}</span><BlogDate post={post} language={language}/></div>
+  <h2 lang={post.language}><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
+  {post.language!==language&&<p className="blog-language-note">{text.fallback}</p>}
+  <p className="blog-excerpt" lang={post.language}>{post.excerpt}</p>
+  <a className="hero-button hero-button-secondary" href={`/blog/${post.slug}`}>{text.read} →</a>
+  <BlogActions post={post} text={text}/>
+ </div></article>
 }
-
-export default async function Page({ searchParams }) {
-  const { language } = await getLanguage()
-  const text = blogText[language]
-  const page = pageNumber((await searchParams)?.page)
-  const response = await getBlogPage(page)
-  const posts = response.posts.map(post => localizePost(post, language)).filter(Boolean)
-  return <section className="blog-shell">
-    <header className="blog-heading">
-      <span className="content-eyebrow">Hakadosh Ministry · Blog</span>
-      <h1>{text.title}</h1><p>{text.intro}</p>
-    </header>
-    {!response.ok ? <p className="blog-empty" role="status">{text.unavailable}</p> : !posts.length ?
-      <div className="blog-empty"><h2>{text.empty}</h2><p>{text.emptyBody}</p></div> :
-      <div className="blog-grid">{posts.map((post, index) => <article className={`blog-card${page === 1 && index === 0 ? ' blog-featured' : ''}`} key={post.id}>
-        <BlogImage post={post} priority={index === 0} />
-        <div className="blog-card-content">
-          {page === 1 && index === 0 && <p className="content-eyebrow">{text.latest}</p>}
-          <div className="blog-meta"><span>{text.categories[post.category]}</span><BlogDate post={post} language={language} /></div>
-          <h2 lang={post.language}><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
-          {post.language !== language && <p className="blog-language-note">{text.fallback}</p>}
-          <p className="blog-excerpt" lang={post.language}>{post.excerpt}</p>
-          <a className="hero-button hero-button-secondary" href={`/blog/${post.slug}`}>{text.read} <span aria-hidden="true">→</span></a>
-          <BlogActions post={post} text={text} />
-        </div>
-      </article>)}</div>}
-    {(page > 1 || response.total > BLOG_PAGE_SIZE) && <nav className="blog-pagination" aria-label={text.page}>
-      {page > 1 && <a href={`/blog?page=${page - 1}`}>{text.previous}</a>}
-      <span>{text.page} {page}</span>
-      {page * BLOG_PAGE_SIZE < response.total && <a href={`/blog?page=${page + 1}`}>{text.next}</a>}
-    </nav>}
-  </section>
+export default async function Page({searchParams}) {
+ const {language}=await getLanguage(),text=blogText[language],params=await searchParams
+ const filters=blogFilters(params),response=await getBlogCatalog()
+ const palette=['red','orange','yellow','green','blue','violet']
+ const tones=new Map(response.posts.map((post,index)=>[post._id,palette[index%palette.length]]))
+ const filtered=filterBlogPosts(response.posts,filters)
+ const pages=Math.max(1,Math.ceil(filtered.length/BLOG_PAGE_SIZE)),page=Math.min(pageNumber(params?.page),pages)
+ const posts=filtered.slice((page-1)*BLOG_PAGE_SIZE,page*BLOG_PAGE_SIZE).map(p=>localizePost(p,language)).filter(Boolean)
+ const active=Object.values(filters).some(Boolean),featured=!active&&page===1?posts[0]:null
+ const older=featured?posts.slice(1):posts,groups=new Map()
+ for(const post of older){const month=post.publishedAt.slice(0,7);if(!groups.has(month))groups.set(month,[]);groups.get(month).push(post)}
+ const months=[...new Set(response.posts.map(p=>p.publishedAt?.slice(0,7)).filter(Boolean))].sort().reverse()
+ const monthLabel=month=>new Intl.DateTimeFormat(language==='es'?'es-MX':'en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'))
+ const href=n=>'/blog?'+new URLSearchParams({...filters,page:String(n)})
+ return <section className="blog-shell">
+  <p className="content-eyebrow blog-page-label">Hakadosh Ministry · Blog</p>
+  <div className="blog-discovery">
+  <header className="blog-heading"><h1>{text.title}</h1><p>{text.intro}</p></header>
+  <form className="blog-search" action="/blog" role="search">
+   <div className="blog-search-query"><label htmlFor="blog-query">{text.search}</label><input id="blog-query" type="search" name="q" maxLength={160} defaultValue={filters.q} placeholder={text.searchHint}/></div>
+   <div><label htmlFor="blog-month">{text.month}</label><select id="blog-month" name="month" defaultValue={filters.month}><option value="">{text.allMonths}</option>{months.map(m=><option key={m} value={m}>{monthLabel(m)}</option>)}</select></div>
+   <div><label htmlFor="blog-from">{text.from}</label><input id="blog-from" name="from" type="date" defaultValue={filters.from}/></div>
+   <div><label htmlFor="blog-to">{text.to}</label><input id="blog-to" name="to" type="date" defaultValue={filters.to}/></div>
+   <button className="hero-button hero-button-primary" type="submit">{text.apply}</button>{active&&<Link href="/blog">{text.clear}</Link>}
+  </form>
+  </div>
+  {!response.ok?<p className="blog-empty" role="status">{text.unavailable}</p>:!posts.length?<p className="blog-empty">{active?text.noMatches:text.empty}</p>:<>
+   {featured&&<Card post={featured} featured text={text} language={language} tone={tones.get(featured.id)}/>}
+   {featured&&older.length>0&&<h2 className="blog-archive-title">{text.older}</h2>}
+   {[...groups].map(([month,items])=><section className="blog-month-group" key={month}><h2>{monthLabel(month)}</h2><div className="blog-grid">{items.map(p=><Card key={p.id} post={p} text={text} language={language} tone={tones.get(p.id)}/>)}</div></section>)}
+  </>}
+  {pages>1&&<nav className="blog-pagination" aria-label={text.page}>{page>1&&<a href={href(page-1)}>{text.previous}</a>}<span>{text.page} {page} / {pages}</span>{page<pages&&<a href={href(page+1)}>{text.next}</a>}</nav>}
+ </section>
 }
