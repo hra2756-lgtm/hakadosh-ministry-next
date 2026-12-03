@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { translations } from '../src/lib/translations.mjs'
 import { youtubeChannels } from '../src/lib/youtube-channels.mjs'
 import { MINISTRY_EMAIL, SOCIAL_LINKS } from '../src/lib/contact-config.mjs'
+import { gospelText } from '../src/lib/gospel-translations.mjs'
+import { blogText } from '../src/lib/blog-translations.mjs'
 
 const base = new URL(process.argv[2] ?? 'http://localhost:3100')
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'Use a local verification server')
@@ -25,9 +27,11 @@ async function page(path, language) {
 }
 
 const home = {}
+let checkedPages = 0
 for (const language of ['en', 'es']) {
   for (const route of ['/', ...Object.keys(translations[language].nav).filter(key => key !== 'home').map(key => `/${key}`)]) {
     const { html, cache } = await page(route, language)
+    checkedPages++
     assert.ok(html.includes(`<html lang="${language}"`), `Wrong document language: ${route}`)
     assert.ok(html.includes(`>${translations[language].selectedLanguage}</span>`), 'Wrong selected-language marker')
     assert.ok(cache?.includes('private') || cache?.includes('no-store'), 'Personalized pages must not be publicly cached')
@@ -64,21 +68,32 @@ for (const language of ['en', 'es']) {
       assert.ok(html.includes(translations[language].youtube.subtitle), 'Wrong gallery description')
       const channel = route.endsWith('spanish') ? 'es' : 'en'
       assert.ok(html.includes(`list=${youtubeChannels[channel].videos}`), 'Direct gallery routes must retain their own playlists')
-      const channelActions = html.match(/<div class="youtube-channel-actions"[\s\S]*?<\/div>/)?.[0]
+      const channelActions = html.match(/<nav class="youtube-channel-actions"[\s\S]*?<\/nav>/)?.[0]
       assert.ok(channelActions, 'Missing channel buttons')
-      for (const code of ['en', 'es']) {
-        assert.ok(channelActions.includes(`href="https://www.youtube.com/${youtubeChannels[code].handle}"`), 'Wrong external channel destination')
-        assert.ok(channelActions.includes(translations[language].youtube.channels[code]), 'Wrong translated channel label')
+      for (const tab of ['videos', 'shorts']) {
+        assert.ok(channelActions.includes(`href="${route}?playlist=${tab}#youtube-watch"`), 'Wrong playlist tab destination')
+        assert.ok(channelActions.includes(`>${translations[language].youtube[tab]}</a>`), 'Wrong translated playlist label')
       }
+      assert.ok(channelActions.includes(`href="https://www.youtube.com/channel/${youtubeChannels[channel].channelId}?sub_confirmation=1"`), 'Wrong subscription destination')
+      assert.ok(channelActions.includes(`>${translations[language].youtube.subscribe}<!-- --> ↗</a>`), 'Wrong translated subscription label')
+      assert.ok(html.includes(`href="https://www.youtube.com/${youtubeChannels[channel].handle}"`), 'Wrong external channel destination')
+    } else if (route === '/gospel') {
+      assert.ok(html.includes(gospelText[language].intro), 'Wrong Gospel introduction')
+      assert.ok(html.includes(gospelText[language].version), 'Wrong Bible edition')
+    } else if (route === '/blog') {
+      assert.ok(html.includes(blogText[language].title), 'Wrong blog heading')
+      assert.ok(html.includes(blogText[language].search), 'Wrong blog search label')
+    } else if (route === '/music') {
+      assert.ok(html.includes(language === 'es' ? 'Un momento de adoración' : 'A moment of worship'), 'Wrong music heading')
     } else {
       assert.ok(html.includes(translations[language].pages[route.slice(1)].title), 'Wrong page content')
     }
   }
 }
-const versePanels = html => html.match(/<section class="hero-verse-box"[\s\S]*?<\/section>/g)
+const versePanels = html => html.match(/<a\b[^>]*class="hero-verse-box daily-verse-link"[^>]*>[\s\S]*?<\/a>/g)
 assert.equal(versePanels(home.en)?.length, 2)
 assert.deepEqual(versePanels(home.en), versePanels(home.es), 'Both verse boxes must remain unchanged')
 for (const cookie of [undefined, 'fr', 'invalid']) {
   assert.ok((await page('/', cookie)).html.includes('<html lang="en"'), 'Default and invalid preferences must use English')
 }
-console.log('Passed: 18 localized pages, one language-aware YouTube menu link, both translated channel buttons, defaults, private caching, playlist identity, and unchanged verse panels.')
+console.log(`Passed: ${checkedPages} localized pages, language-aware navigation, playlist tabs and subscription links, defaults, private caching, playlist identity, and unchanged verse panels.`)
