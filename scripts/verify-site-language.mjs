@@ -37,7 +37,12 @@ for (const language of ['en', 'es']) {
     assert.equal(youtubeLinks.length, 1, 'Show exactly one YouTube menu entry')
     assert.equal(youtubeLinks[0][1], language === 'es' ? '/youtube-spanish' : '/youtube-english')
     const links = [...navigation.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-      .map(match => ({ href: match[1], label: match[2].replace(/<[^>]+>/g, '') }))
+      .map(match => {
+        // Read the layout's plain-text label span; this is not HTML sanitization.
+        const label = match[2].match(/<span>([^<]*)<\/span>$/)
+        assert.ok(label, 'Navigation links must end with a plain-text label span')
+        return { href: match[1], label: label[1] }
+      })
     assert.deepEqual(links, [
       { href: '/', label: translations[language].nav.home },
       { href: language === 'es' ? '/youtube-spanish' : '/youtube-english', label: 'YouTube' },
