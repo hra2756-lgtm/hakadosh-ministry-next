@@ -1,0 +1,38 @@
+.prophecy-board{height:100%;overflow:auto;box-sizing:border-box;padding:32px;background:#101116;color:#f5f1e6;font:14px/1.55 system-ui,sans-serif}
+.prophecy-board *{box-sizing:border-box}.prophecy-board p,.prophecy-board h1,.prophecy-board h2{margin:0}
+.prophecy-board-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:20px;border-bottom:1px solid #756238}
+.prophecy-board-eyebrow{color:#e0c678;font-size:11px;letter-spacing:2.2px;font-weight:700;margin-bottom:10px!important}
+.prophecy-board h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.8px;line-height:1.2}
+.prophecy-board-subtitle{color:#b9b7b0;margin-top:6px!important}
+.prophecy-board .prophecy-board-create{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;padding:13px 23px;border-radius:999px;border:1px solid #dfc473;background:linear-gradient(110deg,#c6a03b,#f2df93,#c6a03b);color:#17130a;text-decoration:none;font-weight:750;box-shadow:0 4px 18px #0005;transition:box-shadow .15s,background .15s}
+.prophecy-board-create span{font-size:24px;line-height:1}.prophecy-board .prophecy-board-create:hover{background:#f3dfa0;box-shadow:0 4px 20px #c6a03b35}
+.prophecy-board-notice{color:#c3bfb3;font-size:13px;padding:16px 0 24px;max-width:900px}
+.prophecy-board-toolbar{display:flex;align-items:flex-end;gap:24px;justify-content:space-between;margin-bottom:28px}
+.prophecy-board-search{flex:1;max-width:650px;min-width:0}.prophecy-board-search label{display:block;color:#e3cc88;font-size:12px;font-weight:650;margin-bottom:8px}
+.prophecy-board-search>div{display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #776340;border-radius:12px;background:#191c25;transition:border-color .15s,box-shadow .15s}
+.prophecy-board-search>div:focus-within{border-color:#efcf77;box-shadow:0 0 0 3px #efcf7722}
+.prophecy-board-search svg{fill:none;stroke:#e6ca7c;stroke-width:1.7;flex-shrink:0}
+.prophecy-board-search input{width:100%;min-width:0;padding:14px 0;background:transparent;border:0;color:#faf6eb;font:inherit;outline:none}.prophecy-board-search input::placeholder{color:#aaaebc}
+.prophecy-board-stats{display:flex;gap:22px}.prophecy-board-stats>div{display:flex;flex-direction:column;gap:2px;padding-left:18px;border-left:1px solid #38342b}.prophecy-board-stats strong{font-size:24px;line-height:1.1;color:#ead28c}.prophecy-board-stats span{font-size:11px;color:#bfbbaf}
+.prophecy-board-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+.prophecy-board-column{--accent:#6cd3a4;--top:#10553d;--base:#10271f;--edge:#367b60;min-height:290px;border:1px solid var(--edge);border-radius:16px;background:linear-gradient(155deg,var(--top),var(--base) 75%);box-shadow:0 8px 24px #0002;overflow:hidden}
+.prophecy-board-column[data-stage=followUp]{--accent:#a9c1ff;--top:#193f9b;--base:#132346;--edge:#4767a8}
+.prophecy-board-column[data-stage=inReview]{--accent:#dfc2ff;--top:#602d91;--base:#291738;--edge:#9564bc}
+.prophecy-board-column[data-stage=closed]{--accent:#ffe39b;--top:#866319;--base:#342913;--edge:#b79848}
+.prophecy-board-column-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:21px 18px;border-bottom:1px solid var(--edge)}
+.prophecy-board-column h2{font-size:19px;font-weight:750;color:#fff8ec;line-height:1.3}.prophecy-board-column-header p{font-size:12px;color:var(--accent);margin-top:4px}
+.prophecy-board-count{display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:10px;background:#0004;color:#fff4d7;font-weight:700;border:1px solid var(--edge)}
+.prophecy-board-cards{padding:14px;display:grid;gap:12px}.prophecy-board-card{background:#0c1018d9;border:1px solid var(--edge);border-radius:12px;padding:17px;transition:border-color .15s,box-shadow .15s;min-width:0}.prophecy-board-card:hover{border-color:var(--accent);box-shadow:0 4px 16px #0004}
+.prophecy-board-type{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:9px!important}
+.prophecy-board .prophecy-board-entry{font-size:16px;font-weight:650;line-height:1.5;color:#fff5df;text-decoration:none;display:block;overflow-wrap:anywhere}.prophecy-board-entry:hover{text-decoration:underline!important;text-underline-offset:4px}
+.prophecy-board-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:13px}.prophecy-board-tags:empty{display:none}.prophecy-board-tags span{border-radius:6px;padding:3px 7px;background:#ffffff0d;color:#e0e4eb;font-size:11px;overflow-wrap:anywhere;max-width:100%}
+.prophecy-board-card footer{margin-top:16px;padding-top:12px;border-top:1px solid #ffffff20;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:10px;color:#b8bfca}.prophecy-board-draft{color:#eed183}
+.prophecy-board-empty{text-align:center;color:var(--accent);padding:36px 8px!important;font-size:13px}
+.prophecy-board a:focus-visible{outline:3px solid #f2d67e;outline-offset:4px;border-radius:6px}
+@media(max-width:1150px){.prophecy-board-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.prophecy-board-toolbar{align-items:stretch;flex-direction:column}.prophecy-board-search{max-width:none}}
+@media(max-width:600px){.prophecy-board{padding:20px 14px}.prophecy-board-header{align-items:flex-start;flex-direction:column}.prophecy-board-columns{grid-template-columns:1fr}.prophecy-board-column{min-height:200px}.prophecy-board-stats{gap:12px}.prophecy-board-stats>div{padding-left:10px}.prophecy-board .prophecy-board-create{width:100%}}
+@media(prefers-reduced-motion:reduce){.prophecy-board *{transition:none!important}}
+.prophecy-board-cards{max-height:60vh;overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+.prophecy-board-cards:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.prophecy-board-more{font:inherit;padding:11px;border-radius:9px;background:#10131d;color:#f5dfa0;border:1px solid var(--accent);cursor:pointer}
+.prophecy-board-more:hover{background:#252a35}.prophecy-board-more:focus-visible{outline:3px solid #f2d67e;outline-offset:2px}

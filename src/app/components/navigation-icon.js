@@ -1,6 +1,7 @@
 export function NavigationIcon({ path }) {
   const name = path.startsWith('youtube-') ? 'youtube' : path || 'home'
   const icons = {
+    'prophecy-archive': <><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5" /><path d="M2 6h4M2 10h4M2 14h4M2 18h4" /></>,
     home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v12h5v-7h4v7h5V9" /></>,
     youtube: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none" /></>,
     blog: <><path d="M13 3H4v18h16v-8M7 8h3M7 12h2M7 17h7" /><path d="m12 12 1-4 6-6 3 3-6 6-4 1Zm5-8 3 3" /></>,

@@ -1,0 +1,14 @@
+.ministry-translation{margin-bottom:28px;display:grid;gap:14px;font-size:14px;line-height:1.6}
+.ministry-translation-actions{display:flex;flex-wrap:wrap;gap:12px}
+.ministry-translation-button,.ministry-translation-cancel{appearance:none;font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;cursor:pointer;transition:background .15s,box-shadow .15s;border:1px solid #d6b858}
+.ministry-translation-button{background:linear-gradient(110deg,#c6a03b,#f2df93,#c6a03b);color:#17130a;box-shadow:0 3px 12px #0003}
+.ministry-translation-button:hover:not(:disabled){background:#f5e6ab;box-shadow:0 4px 18px #b4933b40}
+.ministry-translation-cancel{background:#192237;color:#f2df93}
+.ministry-translation-button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.ministry-translation :is(button):focus-visible{outline:3px solid #8dbaff;outline-offset:3px}
+.ministry-translation-notice,.ministry-translation-result{border-radius:12px;padding:18px 20px}
+.ministry-translation-notice{border:1px solid #a38a43;background:#151923;color:#eee8d8}
+.ministry-translation-result{border:1px solid #4d6487;border-left:4px solid #d6b858;background:#19253a;color:#edf1f8;overflow-wrap:anywhere}
+.ministry-translation strong{display:block;font-size:15px;margin-bottom:5px}
+.ministry-translation p{margin:0}
+@media(max-width:480px){.ministry-translation-button{width:100%}.ministry-translation-notice,.ministry-translation-result{padding:15px}}
