@@ -21,6 +21,7 @@ export default async function RootLayout({ children }) {
     [language === 'es' ? 'youtube-spanish' : 'youtube-english', 'YouTube'],
     ...['blog', 'music', 'gospel', 'store', 'contact'].map(path => [path, text.nav[path]]),
   ]
+  navigation.splice(3, 0, ['prophecy-archive', language === 'es' ? 'Archivo de Profecías' : 'Prophecy Archive'])
   return (
     <html lang={language}>
       <body>
