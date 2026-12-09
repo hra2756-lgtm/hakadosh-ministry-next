@@ -1,6 +1,6 @@
 # Local editor translation
 
-Translation runs only in local Studio. Choose Development for testing or Production to edit live content. Hosted Studio does not offer local AI translation.
+Translation runs only in local Studio. Choose Development for testing or Production to edit live content. Hosted Studio can connect to the authenticated loopback helper described below.
 
 1. Open LM Studio on the same PC and load **Qwen 3.5 9B**.
 2. Start the Developer server on port **1234**, with network serving disabled (loopback only). No CORS setting is needed: the local Studio server calls LM Studio, not the browser.
@@ -18,3 +18,16 @@ No cloud fallback is used. The model has no Sanity credentials or tools. Drafts 
 Cancelling, model errors or editing the entry while a request is running discard the pending result. Repeated translation replaces the target language fields after confirmation. Standard Studio undo/history remains available. The original language is not replaced.
 
 Checks: `node --test --test-isolation=none scripts/local-translation.test.mjs`
+
+## Hosted Production Studio
+
+1. Start LM Studio on this PC with Qwen loaded and port 1234 running. Leave network serving off.
+2. From the repository run `npm.cmd run translation:local`. Keep that terminal open.
+3. Open http://127.0.0.1:3334 in your browser and copy the private pairing key. Do not share it.
+4. Open https://hakadosh-ministry.sanity.studio/production and a Blog or Prophecy entry.
+5. Expand **Connect local AI**, paste the key, and select a translation direction. Allow the browser's local-device access prompt if requested.
+6. Review the translated draft, edit it if needed, and publish manually.
+
+The helper binds only 127.0.0.1:3334, checks exact hosted Studio origins and Host, and requires a random 256-bit key on every translation. The key changes on restart and stays only in editor memory; reloads or opening another entry may require pairing again. No public tunnel, Sanity token, or cloud model is involved. Both the browser and LM Studio must run on the same PC. Embedded sanity.io may restrict local access; use the direct Studio URL above. Browser permission, CORS and content security policies still apply; never disable browser security.
+
+Only translation requests are accepted, with size/time limits and one request at a time. The helper cannot read or write Sanity. Its output reaches the signed-in editor for a draft patch; it never publishes content. Stop the helper to disconnect. Tests: `node --test scripts/translation-bridge.test.mjs` (requires free loopback port 3334).
