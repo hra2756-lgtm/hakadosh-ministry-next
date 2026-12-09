@@ -26,7 +26,7 @@ test('prophecy translates reverse direction including follow-ups but never URLs 
   const plan=translationPlan(doc,'es','en')
   assert.equal(plan.fields.length,4)
   assert.deepEqual(plan.fields[3].path,['followUps',{_key:'u'},'sources',{_key:'s'},'title'])
-  assert.ok(!JSON.stringify(plan.groups).includes('example.org'))
+  assert.deepEqual(plan.groups.flat().map(item=>item.text),['Título','Mensaje','Nota','Artículo'])
   assert.equal(translationSnapshot({...doc,_rev:'a'}),translationSnapshot({...doc,_rev:'b'}))
   assert.notEqual(translationSnapshot(doc),translationSnapshot({...doc,message:{es:'Edited'}}))
 })
