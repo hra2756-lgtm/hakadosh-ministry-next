@@ -1,4 +1,4 @@
-.music-shell{max-width:1160px;margin:0 auto;padding:48px 24px 80px;text-align:center;}
+.music-shell{max-width:1160px;margin:0 auto;padding:28px 24px 80px;text-align:center;}
 .music-shell>.content-eyebrow{margin:0 0 30px;}
 .music-panel{padding:36px;background:linear-gradient(120deg,#c99a16 0%,#f4cc40 28%,#ffe477 46%,#e6b51f 70%,#d4a017 100%);border:2px solid #ffdf60;border-radius:22px;color:#181304;box-shadow:inset 0 1px 0 #fff2a6,0 0 28px #d4af3726;}
 .music-heading h1{font:400 clamp(2.2rem,5vw,4rem)/1.15 Georgia,serif;color:#251e10;margin:0 0 20px;}

@@ -61,6 +61,11 @@ const blogHeaders = securityHeaders.map(header => header.key === 'Content-Securi
   ? { ...header, value: header.value.replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https://cdn.sanity.io/images/2a3jhsqe/") }
   : header)
 
+// The hub shows the existing blog covers and YouTube thumbnails.
+const hubHeaders = blogHeaders.map(header => header.key === 'Content-Security-Policy'
+  ? { ...header, value: header.value.replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https://i.ytimg.com") }
+  : header)
+
 const nextConfig = {
   async headers() {
     return [
@@ -87,6 +92,10 @@ const nextConfig = {
       {
         source: '/blog/:path*',
         headers: blogHeaders
+      },
+      {
+        source: '/',
+        headers: hubHeaders
       }
     ]
   }

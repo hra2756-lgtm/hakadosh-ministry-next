@@ -1,65 +1,232 @@
+/* eslint-disable @next/next/no-img-element -- The existing feed adapters validate the CDN image URLs. */
+import Image from 'next/image'
 import Link from 'next/link'
-import { getDailyPassage, passageHref, isNewTestament } from '../lib/bible.mjs'
 import { getLanguage } from '../lib/language'
+import { getDailyPassage, isNewTestament, passageHref } from '../lib/bible.mjs'
+import { getBlogPage } from '../lib/blog'
+import { localizePost } from '../lib/blog-data.mjs'
+import { BlogDate } from './components/blog-content'
+import { readArchive, workflowStatuses } from '../lib/prophecy-data.mjs'
+import { label, prophecyTypes } from '../lib/prophecy-archive.mjs'
+import { getChannelVideos, getPlaylist } from '../lib/youtube'
+import { youtubeChannels } from '../lib/youtube-channels.mjs'
+import { NavigationIcon } from './components/navigation-icon'
+import styles from './hub.module.css'
 
-export const dynamic = 'force-dynamic'
+const hubText = {
+  en: {
+    intro: 'A Place to reconcile your Path with Jesus Christ',
+    daily: 'Verse of the Day',
+    explore: 'Explore the ministry',
+    latest: 'Latest from the ministry',
+    video: 'Video',
+    channel: 'Visit channel',
+    blog: 'Words of Wisdom',
+    archive: 'Prophecy Archive',
+    emptyBlog: 'New posts will appear here as they’re published.',
+    emptyArchive: 'Published entries and their follow-ups will appear here.',
+    unavailable: 'This feed is temporarily unavailable.',
+    previous: 'Previous card',
+    next: 'Next card',
+    play: 'Play ministry animation',
+    pause: 'Pause ministry animation',
+    replay: 'Replay ministry animation',
+  },
+  es: {
+    intro: 'Un lugar para reconciliar tu camino con Jesucristo',
+    daily: 'Verso del día',
+    explore: 'Explora el ministerio',
+    latest: 'Lo último del ministerio',
+    video: 'Video',
+    channel: 'Visita el canal',
+    blog: 'Palabras de Sabiduría',
+    archive: 'Archivo de Profecías',
+    emptyBlog: 'Las nuevas publicaciones aparecerán aquí al publicarse.',
+    emptyArchive: 'Las entradas publicadas y sus seguimientos aparecerán aquí.',
+    unavailable: 'Este contenido no está disponible temporalmente.',
+    previous: 'Tarjeta anterior',
+    next: 'Siguiente tarjeta',
+    play: 'Reproducir la animación del ministerio',
+    pause: 'Pausar la animación del ministerio',
+    replay: 'Volver a reproducir la animación del ministerio',
+  },
+}
+
+const channelPaths = { en: 'youtube-english', es: 'youtube-spanish' }
+const channelLabels = { en: 'English', es: 'Español' }
+
+async function latestVideo(language) {
+  const channel = youtubeChannels[language]
+  const path = '/' + channelPaths[language]
+  const playlist = await getPlaylist(channel.videos, channel.channelId)
+  const featured = playlist.videos[0]
+  if (featured) {
+    return { video: featured, href: path + '?' + new URLSearchParams({ v: featured.id }) + '#youtube-watch' }
+  }
+
+  const uploads = await getChannelVideos(channel.channelId)
+  const video = uploads.videos[0]
+  return { video, href: video ? 'https://www.youtube.com/watch?v=' + video.id : path }
+}
+
+export async function generateMetadata() {
+  const { language } = await getLanguage()
+  return {
+    title: 'Hakadosh Ministry',
+    description: hubText[language].intro,
+  }
+}
+
+function Arrow() {
+  return <span aria-hidden="true" className={styles.arrow}>↗</span>
+}
+
+function VerseCard({ verse, language }) {
+  return <Link
+    className={styles.verseCard}
+    data-gold-glow
+    data-testament={isNewTestament(verse.book) ? 'new' : 'old'}
+    href={passageHref(verse.book, verse.chapter, verse.verse, language)}
+    lang={language}
+  >
+    <span className={styles.verseLanguage}>{channelLabels[language]}</span>
+    <blockquote>{verse.text}</blockquote>
+    <span className={styles.verseReference}>
+      <span>{verse.reference} <small>{language === 'es' ? 'BES' : 'BSB'}</small></span>
+      <Arrow />
+    </span>
+  </Link>
+}
+
+function VideoCard({ video, href, language, copy }) {
+  return <Link href={href} className={styles.featureCard} data-gold-glow>
+    <div className={styles.cardArt} data-kind="video">
+      {video?.thumbnail && <img src={video.thumbnail} alt="" width="640" height="360" loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+      <span className={styles.playIcon} aria-hidden="true">▶</span>
+      {video?.duration && <span className={styles.duration}>{video.duration}</span>}
+    </div>
+    <div className={styles.cardCaption}>
+      <div>
+        <span className={styles.itemLabel}>{copy.video} · {channelLabels[language]}</span>
+        <h3 lang={video ? language : undefined}>{video?.title || copy.channel}</h3>
+      </div>
+      <Arrow />
+    </div>
+  </Link>
+}
+
+function BlogCard({ post, language, copy, available }) {
+  return <Link href={post ? '/blog/' + post.slug : '/blog'} className={styles.featureCard} data-gold-glow>
+    <div className={styles.cardArt} data-kind="blog">
+      {post?.image
+        ? <img src={post.image} alt="" width="480" height="270" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        : <NavigationIcon path="blog" />}
+    </div>
+    <div className={styles.cardCaption}>
+      <div>
+        <span className={styles.itemLabel}>{copy.blog}</span>
+        <h3 lang={post?.language}>{post?.title || (available ? copy.emptyBlog : copy.unavailable)}</h3>
+        {post && <p><BlogDate post={post} language={language} /></p>}
+      </div>
+      <Arrow />
+    </div>
+  </Link>
+}
+
+function ArchiveCard({ record, language, dateFormat, copy, available }) {
+  return <Link
+    href={record ? '/prophecy-archive?' + new URLSearchParams({ entry: record.id }) + '#entry-' + record.id : '/prophecy-archive'}
+    className={styles.featureCard}
+    data-gold-glow
+  >
+    <div className={styles.cardArt} data-kind="archive">
+      <NavigationIcon path="prophecy-archive" />
+    </div>
+    <div className={styles.cardCaption}>
+      <div>
+        <span className={styles.itemLabel}>{copy.archive}</span>
+        <h3>{record ? label(record.title, language) : available ? copy.emptyArchive : copy.unavailable}</h3>
+        {record && <p>{label(prophecyTypes[record.type], language)} · <time dateTime={record.sharedAt}>{dateFormat.format(new Date(record.sharedAt))}</time></p>}
+        {record && <span className={styles.status} data-workflow={record.workflow}>{label(workflowStatuses[record.workflow], language)}</span>}
+      </div>
+      <Arrow />
+    </div>
+  </Link>
+}
 
 export default async function HomePage() {
   const { language, text } = await getLanguage()
-  const { en: verseOfTheDay, es: spanishVerse } = getDailyPassage()
+  const copy = hubText[language]
+  const verse = getDailyPassage()[language]
+  const [blog, archive, video] = await Promise.all([
+    getBlogPage(1),
+    readArchive(),
+    latestVideo(language),
+  ])
+  const post = blog.posts.map(post => localizePost(post, language)).find(Boolean)
+  const record = archive.records[0]
+  const dateFormat = new Intl.DateTimeFormat(language === 'es' ? 'es-MX' : 'en-US', { dateStyle: 'medium', timeZone: 'UTC' })
+  const links = [
+    ['gospel', text.nav.gospel],
+    ['blog', text.nav.blog],
+    ['prophecy-archive', copy.archive],
+    [channelPaths[language], 'YouTube'],
+    ['music', text.nav.music],
+    ['contact', text.nav.contact],
+  ]
 
-  return (
-    <>
-      <div className="home-video-hero">
-      <video className="home-background-video" id="home-intro-video" muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1}>
-        <source src="/media/ministry-ocean-intro.mp4" type="video/mp4" />
-      </video>
-      <div className="home-video-controls" hidden data-video-controls>
-        <button type="button" data-video-sound data-mute={language === 'es' ? 'Silenciar' : 'Mute'} data-unmute={language === 'es' ? 'Activar sonido' : 'Unmute'} aria-controls="home-intro-video">{language === 'es' ? 'Activar sonido' : 'Unmute'}</button>
-        <button type="button" data-video-play data-play={language === 'es' ? 'Reproducir' : 'Play'} data-pause={language === 'es' ? 'Pausar' : 'Pause'} aria-controls="home-intro-video">{language === 'es' ? 'Reproducir' : 'Play'}</button>
+  return <div className={styles.hub} data-link-hub>
+    <script src="/link-hub.js" defer />
+    <header className={styles.hero} data-hub-hero>
+      <div className={styles.heroMedia} aria-hidden="true">
+        <video id="hub-intro" className={styles.heroVideo} muted playsInline preload="none" tabIndex={-1} data-hub-video>
+          <source src="/media/ministry-ocean-intro.mp4" type="video/mp4" />
+        </video>
       </div>
-      <div className="top-actions">
-        <Link href="/gospel" className="hero-button hero-button-primary">
-          {text.home.gospel}
-        </Link>
-
-        <Link href="/message" className="hero-button hero-button-secondary">
-          {text.home.message}
-        </Link>
+      <div className={styles.identity}>
+        <div className={styles.emblem}>
+          <Image src="/favicon.png" alt="" width={160} height={160} priority />
+          <button type="button" className={styles.videoControl} hidden data-hub-video-control
+            data-play={copy.play} data-pause={copy.pause} data-replay={copy.replay}
+            aria-controls="hub-intro" aria-label={copy.play}>▶</button>
+        </div>
+        <h1>Hakadosh Ministry</h1>
+        <p>{copy.intro}</p>
       </div>
+      <nav className={styles.shortcuts} aria-label={copy.explore}>
+        {links.map(([path, name]) => <Link className={styles.shortcut} href={'/' + path} key={path}>
+          <NavigationIcon path={path} />
+          <span>{name}</span>
+        </Link>)}
+      </nav>
+    </header>
 
-      <section className="hero-section">
-        <div className="hero-inner daily-verses">
-          <a href={passageHref(verseOfTheDay.book, verseOfTheDay.chapter, verseOfTheDay.verse, 'en')} data-testament={isNewTestament(verseOfTheDay.book) ? 'new' : 'old'} className="hero-verse-box daily-verse-link" lang="en" aria-labelledby="english-verse-title">
-            <h2 className="verse-label" id="english-verse-title">Verse of the Day:</h2>
-
-            <p className="hero-verse">
-              &ldquo;{verseOfTheDay.text}&rdquo;
-            </p>
-
-            <span className="hero-verse-ref">
-              {verseOfTheDay.reference} (BSB)
-            </span>
-            <span className="daily-verse-read">Read the passage →</span>
-          </a>
-
-          <a href={passageHref(spanishVerse.book, spanishVerse.chapter, spanishVerse.verse, 'es')} data-testament={isNewTestament(spanishVerse.book) ? 'new' : 'old'} className="hero-verse-box daily-verse-link" lang="es" aria-labelledby="spanish-verse-title">
-            <h2 className="verse-label" id="spanish-verse-title">Verso del Día:</h2>
-
-            <p className="hero-verse">
-              &ldquo;{spanishVerse.text}&rdquo;
-            </p>
-
-            <span className="hero-verse-ref">
-              {spanishVerse.reference} (BES)
-            </span>
-            <span className="daily-verse-read">Leer el pasaje →</span>
-          </a>
+    <div className={styles.content}>
+      <section className={styles.daily} aria-labelledby="hub-daily">
+        <div className={styles.languageSwitch} role="group" aria-label={text.languageMenu} data-hub-language>
+          {Object.entries(text.languageOptions).map(([code, label]) => (
+            <button type="button" key={code} data-language={code} lang={code} aria-pressed={language === code}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <h2 id="hub-daily">{copy.daily}</h2>
+        <VerseCard verse={verse} language={language} />
+      </section>
+      <section className={styles.latest} aria-labelledby="hub-latest" data-hub-rail>
+        <div className={styles.sectionHeading}>
+          <h2 id="hub-latest">{copy.latest}</h2>
+          <div className={styles.railButtons} hidden data-hub-rail-buttons>
+            <button type="button" data-hub-previous aria-label={copy.previous} aria-controls="hub-latest-track">←</button>
+            <button type="button" data-hub-next aria-label={copy.next} aria-controls="hub-latest-track">→</button>
+          </div>
+        </div>
+        <div id="hub-latest-track" className={styles.track} data-hub-track>
+          <VideoCard {...video} language={language} copy={copy} />
+          <BlogCard post={post} language={language} copy={copy} available={blog.ok} />
+          <ArchiveCard record={record} language={language} dateFormat={dateFormat} copy={copy} available={archive.ok} />
         </div>
       </section>
-      </div>
-      <p className="daily-bible-credit">BSB · La Biblia en Español Sencillo · <a href="/gospel">Bible editions / Ediciones bíblicas</a></p>
-      <script src="/home-video.js" defer />
-    </>
-  )
+    </div>
+  </div>
 }
