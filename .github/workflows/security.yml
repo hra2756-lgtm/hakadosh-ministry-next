@@ -57,7 +57,7 @@ jobs:
         run: npm run test:blog
 
       - name: Validate prophecy archive and local translation
-        run: node --test scripts/prophecy-metrics.test.mjs scripts/prophecy-data.test.mjs scripts/prophecy-archive.test.mjs scripts/local-translation.test.mjs scripts/translation-bridge.test.mjs
+        run: node --test scripts/prophecy-metrics.test.mjs scripts/prophecy-data.test.mjs scripts/prophecy-archive.test.mjs scripts/local-translation.test.mjs scripts/translation-bridge.test.mjs scripts/trusted-devices.test.mjs
 
       - name: Validate Bible data and search
         run: npm run test:bible
