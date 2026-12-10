@@ -1,14 +1,16 @@
-export const fulfillmentOptions={fulfilled:['Fulfilled','Cumplida'],notFulfilled:['Not fulfilled','No cumplida'],inconclusive:['Inconclusive','No concluyente']}
+export const fulfillmentOptions={fulfilled:['Fulfilled','Cumplida'],notFulfilled:['Not fulfilled','No cumplida'],partiallyFulfilled:['Partially fulfilled','Parcialmente cumplida'],inconclusive:['Inconclusive','No concluyente']}
 export function prophecyMetrics(records=[]) {
   const workflow={open:0,followUp:0,inReview:0,closed:0}
-  const outcomes={fulfilled:0,notFulfilled:0,inconclusive:0,unassessed:0}
+  const outcomes={fulfilled:0,notFulfilled:0,partiallyFulfilled:0,inconclusive:0,unassessed:0}
   for(const record of records){
     const stage=Object.hasOwn(workflow,record.workflow)?record.workflow:'open'
     workflow[stage]++
     if(stage==='closed')outcomes[Object.hasOwn(fulfillmentOptions,record.fulfillment)?record.fulfillment:'unassessed']++
   }
+  const chartOutcomes={fulfilled:outcomes.fulfilled,notFulfilled:outcomes.notFulfilled,partiallyFulfilled:records.filter(r=>r.fulfillment==='partiallyFulfilled').length,inconclusive:outcomes.inconclusive}
+  const unclassified=records.length-Object.values(chartOutcomes).reduce((sum,n)=>sum+n,0)
   const decided=outcomes.fulfilled+outcomes.notFulfilled
-  return {workflow,outcomes,total:records.length,decided,accuracy:decided?Math.round(outcomes.fulfilled/decided*1000)/10:null}
+  return {workflow,outcomes,chartOutcomes,unclassified,total:records.length,decided,accuracy:decided?Math.round(outcomes.fulfilled/decided*1000)/10:null}
 }
 export function boardPage(records,stage,search='',limit=15) {
   const query=search.trim().replace(/^#/,'').toLowerCase()

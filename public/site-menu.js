@@ -21,25 +21,31 @@
     menu.addEventListener('focusout', (event) => {
       if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false
     })
-    for (const option of menu.querySelectorAll('button[data-language]')) {
-      option.addEventListener('click', () => {
-        const language = option.dataset.language
-        if (language !== 'en' && language !== 'es') return
-        const path = window.location.pathname.replace(/\/$/, '')
-        const isYouTube = path === '/youtube-english' || path === '/youtube-spanish'
-        const channelPath = language === 'es' ? '/youtube-spanish' : '/youtube-english'
-        if (language === document.documentElement.lang && (!isYouTube || path === channelPath)) {
+  }
+
+  for (const option of document.querySelectorAll('#language-menu button[data-language], [data-hub-language] button[data-language]')) {
+    if (option.dataset.ready) continue
+    option.dataset.ready = 'true'
+    option.addEventListener('click', () => {
+      const language = option.dataset.language
+      if (language !== 'en' && language !== 'es') return
+      const path = window.location.pathname.replace(/\/$/, '')
+      const isYouTube = path === '/youtube-english' || path === '/youtube-spanish'
+      const channelPath = language === 'es' ? '/youtube-spanish' : '/youtube-english'
+      if (language === document.documentElement.lang && (!isYouTube || path === channelPath)) {
+        const menu = option.closest('#language-menu')
+        if (menu) {
           menu.open = false
-          toggle.focus()
-          return
+          menu.querySelector('summary').focus()
         }
-        // Only a non-sensitive language preference is stored; no translation service.
-        const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-        document.cookie = `site-language=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
-        // Start the matching channel at its newest uploads when switching galleries.
-        if (isYouTube && path !== channelPath) window.location.assign(channelPath)
-        else window.location.reload()
-      })
-    }
+        return
+      }
+      // Only a non-sensitive language preference is stored; no translation service.
+      const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+      document.cookie = `site-language=${language}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
+      // Start the matching channel at its newest uploads when switching galleries.
+      if (isYouTube && path !== channelPath) window.location.assign(channelPath)
+      else window.location.reload()
+    })
   }
 })()

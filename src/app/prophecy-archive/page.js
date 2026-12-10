@@ -14,7 +14,7 @@ function ArchiveRecord({ record: r, language, text: t, selected }) {
   const date = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(language === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', ...(value.includes('T')?{hour:'2-digit',minute:'2-digit'}:{}), timeZone: 'UTC' }).format(new Date(value))+(value.includes('T')?' UTC':'') : '—'
   const bilingual=(en,es)=>language==='es'?es:en
   const sourceList=items=>items?.length ? <ul>{items.map((s,i)=><li key={i}><a href={s.links?.[language]||s.url} target="_blank" rel="noopener noreferrer">{label(s.title,language)||s.url} ↗</a><p>{s.publisher}{s.publishedAt?' · '+date(s.publishedAt):''}</p><p>{label(s.context,language)}</p></li>)}</ul> : <p>{t.noEvidence}</p>
-  return <details className={styles.record} id={`entry-${r.id}`} open={selected===r.id}>
+  return <details data-gold-glow className={styles.record} id={`entry-${r.id}`} open={selected===r.id}>
     <summary className={styles.row}>
       <div className={styles.description}>
         <span className={styles.recordId}>PROP / {r.sharedAt.slice(0, 4)} · {r.id}</span>
@@ -69,20 +69,23 @@ export default async function ProphecyArchivePage({ searchParams }) {
   const years = [...new Set(allRecords.map(r => r.sharedAt.slice(0, 4)))].sort().reverse()
   const href = patch => '/prophecy-archive?' + new URLSearchParams(Object.entries({...filters, ...patch}).filter(([,v]) => v)).toString()
   const fields = [t.description, t.day, t.prophecy, t.followUp, t.status, t.evidence]
-  return <div className={styles.archive}>
+  return <div className={styles.archive} data-archive>
+    <script src="/prophecy-archive.js" defer />
     <header className={styles.hero}>
       <p className={styles.eyebrow}>{t.eyebrow}</p>
       <h1>{t.title} <em>{t.titleAccent}</em></h1>
       <p className={styles.intro}>{t.intro}</p>
-      <Link className={styles.heroReference} href={`/gospel/open?${new URLSearchParams({lang: language, q:t.reference})}`}>{t.reference} ↗</Link>
+      <nav className={styles.scriptureLinks} aria-label={language==='es'?'Escrituras para discernir':'Scriptures for discernment'}>
+        {[language==='es'?'1 Juan 4:1–3':'1 John 4:1–3',t.reference,language==='es'?'Mateo 7:16–20':'Matthew 7:16–20'].map(reference=><Link key={reference} className={styles.heroReference} href={'/gospel/open?'+new URLSearchParams({lang:language,q:reference})}><span>{reference}</span><span aria-hidden="true">↗</span></Link>)}
+      </nav>
     </header>
     {!data.ok&&<p role="alert">{language==='es'?'No se pudo conectar con Sanity. Inténtalo de nuevo.':'Could not load Sanity records. Please try again.'}</p>}
 
     <dl className={styles.stats}>
       {[[allRecords.length,language==='es'?'Entradas publicadas':'Published entries'],[availableTopics.size,t.topicCount],[years.length,t.yearCount],[allRecords.reduce((sum,r)=>sum+r.updates,0),t.updates]].map(([value,name])=><div key={name}><dt>{name}</dt><dd>{String(value).padStart(2,'0')}</dd></div>)}
     </dl>
-    {data.ok&&<ProphecyAccuracy records={allRecords} language={language} scope={language==='es'?'Todas las entradas publicadas. Los filtros no cambian este gráfico.':'All published entries. Filters do not change this chart.'}/>}
-    <section className={styles.discovery} aria-label={t.search}>
+    {data.ok&&<ProphecyAccuracy externalControls records={allRecords.map(({workflow,fulfillment})=>({workflow,fulfillment}))} language={language} selectedWorkflow={filters.workflow} workflowLinks={Object.fromEntries(['open','followUp','inReview','closed'].map(workflow=>[workflow,href({workflow:filters.workflow===workflow?'':workflow})]))} scope={language==='es'?'Todas las entradas publicadas. Los filtros no cambian este gráfico.':'All published entries. Filters do not change this chart.'}/>}
+    <section data-gold-glow className={styles.discovery} aria-label={t.search}>
       <nav className={styles.topics} aria-label={t.byTopic}>
         <Link href={href({topic:''})} aria-current={!filters.topic ? 'true' : undefined}>{t.allTopics}<span>{allRecords.length}</span></Link>
         {[...availableTopics].map(([key,value])=><Link key={key} href={href({topic:key})} aria-current={filters.topic===key ? 'true':undefined}>{value}<span>{allRecords.filter(r=>recordTags(r).some(tag=>tag.key===key)).length}</span></Link>)}
@@ -103,8 +106,8 @@ export default async function ProphecyArchivePage({ searchParams }) {
       </form>
     </section>
     <div className={styles.resultsBar}><p><strong>{String(records.length).padStart(2,'0')}</strong> {t.showing}</p><span>{filters.sort === 'newest' ? '↓ '+t.newest : '↑ '+t.oldest}</span></div>
-    {filters.from && filters.to && filters.from > filters.to && <p role="alert" className={styles.empty}>{t.dateError}</p>}
-    {!records.length ? <div className={styles.empty}><h2>{t.empty}</h2><p>{t.emptyHelp}</p><Link href="/prophecy-archive">{t.clear} →</Link></div> : <section className={styles.group}>
+    {filters.from && filters.to && filters.from > filters.to && <p role="alert" data-gold-glow className={styles.empty}>{t.dateError}</p>}
+    {!records.length ? <div data-gold-glow className={styles.empty}><h2>{t.empty}</h2><p>{t.emptyHelp}</p><Link href="/prophecy-archive">{t.clear} →</Link></div> : <section className={styles.group}>
       <div className={styles.columns} aria-hidden="true">{fields.map(field=><span key={field}>{field}</span>)}<span/></div>
       {records.map(record=><ArchiveRecord key={record.id} record={record} language={language} text={t} selected={params.entry}/>)}
     </section>}

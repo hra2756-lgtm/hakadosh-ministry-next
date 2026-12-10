@@ -1,6 +1,7 @@
 import './globals.css'
 import './chat.css'
 import './legal.css'
+import './card-glow.css'
 import { SiteFooter } from './components/site-footer'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -18,10 +19,14 @@ export default async function RootLayout({ children }) {
   const { language, text } = await getLanguage()
   const navigation = [
     ['', text.nav.home],
+    ['gospel', text.nav.gospel],
+    ['blog', text.nav.blog],
+    ['prophecy-archive', language === 'es' ? 'Archivo de Profecías' : 'Prophecy Archive'],
+    ['music', text.nav.music],
     [language === 'es' ? 'youtube-spanish' : 'youtube-english', 'YouTube'],
-    ...['blog', 'music', 'gospel', 'store', 'contact'].map(path => [path, text.nav[path]]),
+    ['store', text.nav.store],
+    ['contact', text.nav.contact],
   ]
-  navigation.splice(3, 0, ['prophecy-archive', language === 'es' ? 'Archivo de Profecías' : 'Prophecy Archive'])
   return (
     <html lang={language}>
       <body>
@@ -29,30 +34,19 @@ export default async function RootLayout({ children }) {
           <div className="header-top">
             <details className="site-menu" id="site-menu" name="header-menu" data-header-menu>
               <summary className="site-menu-toggle" aria-label={text.navigation} aria-controls="site-navigation">
-                <Image
-                  src="/favicon.png"
-                  alt={text.logo}
-                  className="logo"
-                  width={80}
-                  height={80}
-                  priority
-                />
-                <span className="hamburger-icon" aria-hidden="true"><span /><span /><span /></span>
+                <span className="hamburger-lines" aria-hidden="true"><span /><span /><span /></span>
               </summary>
               <nav className="site-navigation" id="site-navigation" aria-label={text.mainNavigation}>
                 <p className="site-navigation-label">{text.explore}</p>
                 {navigation.map(([path, label]) => <Link href={`/${path}`} key={path}><NavigationIcon path={path} /><span>{label}</span></Link>)}
               </nav>
             </details>
-            <h1 className="site-title">
-              <Link className="site-home-link" href="/">
-                <span>Hakadosh Ministry</span>
-              </Link>
-            </h1>
+            <Link href="/" className="header-home" aria-label={text.nav.home}>
+              <Image src="/favicon.png" alt="" width={44} height={44} priority />
+            </Link>
             <details className="language-menu" id="language-menu" name="header-menu" data-header-menu>
-              <summary className="hero-button hero-button-primary language-toggle" aria-label={`${text.languageMenu}: ${text.selectedLanguage}`} aria-controls="language-options">
-                <span>{text.selectedLanguage}</span>
-                <span className="language-hamburger" aria-hidden="true"><span /><span /><span /></span>
+              <summary className="language-toggle" aria-label={`${text.languageMenu}: ${text.selectedLanguage}`} aria-controls="language-options">
+                <Image src="/globe.svg" alt="" width={19} height={19} />
               </summary>
               <div className="language-options" id="language-options" role="group" aria-label={text.languageMenu}>
                 {Object.entries(text.languageOptions).map(([code, label]) => (
@@ -65,8 +59,6 @@ export default async function RootLayout({ children }) {
             </details>
           </div>
         </header>
-
-        <div className="gold-border"></div>
 
         <script src="/site-menu.js" defer />
 

@@ -1,4 +1,4 @@
-.blog-shell{max-width:1160px;margin:0 auto;padding:64px 24px 90px;}
+.blog-shell{max-width:1160px;margin:0 auto;padding:34px 24px 90px;}
 .blog-heading{max-width:850px;margin:0 auto 48px;text-align:center;}
 .blog-heading h1{margin:18px 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.5rem,6vw,4.7rem);line-height:1.12;font-weight:400;color:#f1d982;overflow-wrap:anywhere;}
 .blog-heading>p{max-width:640px;margin:0 auto;color:#ccc7ba;font-size:1.15rem;line-height:1.8;}
@@ -58,7 +58,7 @@
 .blog-copy-status:empty{display:none;}
 .blog-shell a:focus-visible,.blog-article a:focus-visible,.blog-article button:focus-visible,.blog-shell button:focus-visible{outline:2px solid #f1d982;outline-offset:5px;}
 @media(min-width:760px){.blog-featured:has(.blog-image){display:grid;grid-template-columns:1fr 1fr;align-items:center;}.blog-featured .blog-image{height:100%;min-height:320px;aspect-ratio:auto;}}
-@media(max-width:640px){.blog-shell{padding:36px 18px 60px;}.blog-grid{grid-template-columns:1fr;}.blog-heading{margin-bottom:30px;}.blog-card-content{padding:24px;}.blog-article{padding:28px 20px 60px;}.blog-prose{font-size:1.05rem;}.blog-meta{gap:8px 16px;}}
+@media(max-width:640px){.blog-shell{padding:24px 18px 60px;}.blog-grid{grid-template-columns:1fr;}.blog-heading{margin-bottom:30px;}.blog-card-content{padding:24px;}.blog-article{padding:28px 20px 60px;}.blog-prose{font-size:1.05rem;}.blog-meta{gap:8px 16px;}}
 
 /* Navy cards frame the parchment used for uninterrupted reading. */
 .blog-card,.blog-empty{background:var(--ministry-navy);border-color:var(--ministry-border);}

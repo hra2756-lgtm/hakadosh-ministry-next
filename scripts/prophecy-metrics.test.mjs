@@ -19,3 +19,12 @@ test('100-entry board paginates after search and sorts newest first without losi
  assert.equal(boardPage(records,'open','#Rare').items[0].id,'0')
  assert.equal(boardPage(records,'closed').total,0)
 })
+
+test('partial outcomes remain visible in motion without inflating closed accuracy',()=>{
+ const m=prophecyMetrics([{workflow:'followUp',fulfillment:'partiallyFulfilled'},{workflow:'inReview',fulfillment:'partiallyFulfilled'},{workflow:'closed',fulfillment:'fulfilled'},{workflow:'closed',fulfillment:'notFulfilled'},{workflow:'closed',fulfillment:'inconclusive'},{workflow:'open'}])
+ assert.equal(m.accuracy,50)
+ assert.equal(m.chartOutcomes.partiallyFulfilled,2)
+ assert.equal(m.unclassified,1)
+ assert.equal(Object.values(m.chartOutcomes).reduce((a,b)=>a+b,0)+m.unclassified,m.total)
+ assert.equal(prophecyMetrics([{workflow:'followUp',fulfillment:'partiallyFulfilled'}]).accuracy,null)
+})
