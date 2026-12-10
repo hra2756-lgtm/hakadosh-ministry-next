@@ -25,9 +25,16 @@ Checks: `node --test --test-isolation=none scripts/local-translation.test.mjs`
 2. From the repository run `npm.cmd run translation:local`. Keep that terminal open.
 3. Open http://127.0.0.1:3334 in your browser and copy the private pairing key. Do not share it.
 4. Open https://hakadosh-ministry.sanity.studio/production and a Blog or Prophecy entry.
-5. Expand **Connect local AI**, paste the key, and select a translation direction. Allow the browser's local-device access prompt if requested.
+5. Expand **Connect local AI**, paste the key, click **Trust this browser**, and select a translation direction. Allow the browser's local-device access prompt if requested.
 6. Review the translated draft, edit it if needed, and publish manually.
 
-The helper binds only 127.0.0.1:3334, checks exact hosted Studio origins and Host, and requires a random 256-bit key on every translation. The key changes on restart and stays only in editor memory; reloads or opening another entry may require pairing again. No public tunnel, Sanity token, or cloud model is involved. Both the browser and LM Studio must run on the same PC. Embedded sanity.io may restrict local access; use the direct Studio URL above. Browser permission, CORS and content security policies still apply; never disable browser security.
+The helper binds only 127.0.0.1:3334, checks exact hosted Studio origins and Host, and requires a random 256-bit key on every translation. The one-time pairing key changes on restart. Trust creates a non-extractable P-256 private key in browser IndexedDB; only its public key, approved origin, identifier and 90-day expiry are saved in the Windows user profile. Signed requests include the path, body, timestamp and a nonce. Reloading and restarting the helper preserve trust. No public tunnel, Sanity token, or cloud model is involved. Both the browser and LM Studio must run on the same PC. Embedded sanity.io may restrict local access; use the direct Studio URL above. Browser permission, CORS and content security policies still apply; never disable browser security.
 
 Only translation requests are accepted, with size/time limits and one request at a time. The helper cannot read or write Sanity. Its output reaches the signed-in editor for a draft patch; it never publishes content. Stop the helper to disconnect. Tests: `node --test scripts/translation-bridge.test.mjs` (requires free loopback port 3334).
+## Trusted browsers and Windows startup
+
+Use **Unpair this browser** in Studio while the helper is running to revoke the public-key record and delete the browser key. A rejected/offline revocation is reported rather than falsely claiming the device was revoked. Pairing is specific to the browser profile and Studio origin: sanity.io and the direct Studio address need separate approvals. Clearing browser storage loses its key and requires pairing again. Browser-side malicious code on an approved origin could still use a stored signing key, so keep the browser and Studio updated; non-extractable does not mean immune to malicious code.
+
+This PC's helper starts at Windows sign-in via HKCU Software/Microsoft/Windows/CurrentVersion/Run, value HakadoshLocalTranslation, invoking Node in a hidden PowerShell window. It uses no admin rights and does not change PowerShell execution policy. LM Studio must still be running with the model loaded. Remove that Run value to disable startup. If the repository moves, update the startup path.
+
+For emergency revocation, stop the helper, run `node scripts/local-translation-bridge.mjs --revoke-all`, then restart it. Trust records are in `%LOCALAPPDATA%/HakadoshMinistry/LocalTranslation/trusted-browsers.json`; these contain public keys only, not model credentials, private keys or draft text.

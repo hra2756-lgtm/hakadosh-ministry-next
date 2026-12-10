@@ -2,9 +2,12 @@ import {createElement as h,useEffect,useRef,useState} from 'react'
 import {PatchEvent,set,setIfMissing} from 'sanity'
 import {translationPlan,translatedFields,translationSnapshot} from '../lib/translation.mjs'
 import './local-translation.css'
+import {loadDevice,pairBrowser,deviceRequest,forgetDevice} from '../lib/browser-pairing.js'
 
 export function LocalTranslationInput(props) {
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('')
+  const [trusted,setTrusted]=useState(false)
+  useEffect(()=>{loadDevice().then(d=>setTrusted(Boolean(d&&d.expires>Date.now()))).catch(()=>{});},[])
   const [pairingKey,setPairingKey]=useState('')
   const latest=useRef(props.value), controller=useRef(null)
   latest.current=props.value
@@ -12,14 +15,14 @@ export function LocalTranslationInput(props) {
   const local=typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(window.location.hostname)&&import.meta.env.DEV
   const translate=async(from,to)=>{
     if(controller.current) return
-    if(!local&&!/^[a-f0-9]{64}$/.test(pairingKey.trim())){setMessage('Connect your local AI below first. / Conecta tu IA local primero.');return}
+    if(!local&&!trusted){setMessage('Connect your local AI below first. / Conecta tu IA local primero.');return}
     const doc=latest.current, snapshot=translationSnapshot(doc)
     const plan=translationPlan(doc,from,to)
     if(!plan.groups.length){setMessage('No source text to translate / No hay texto para traducir.');return}
     if(plan.fields.some(f=>f.previous!==undefined&&f.previous!==null&&f.previous!=='')&&!window.confirm(`Replace existing ${to==='es'?'Spanish':'English'} text for these fields? / ¿Reemplazar la traducción existente?`))return
     controller.current=new AbortController();setBusy(true);setMessage('Translating locally… You can cancel. / Traduciendo localmente… Puedes cancelar.')
     try {
-      const response=await fetch(local?'/__local-translation':'http://127.0.0.1:3334/translate',{method:'POST',credentials:'omit',redirect:'error',targetAddressSpace:'loopback',headers:{'Content-Type':'application/json',...(local?{'X-Studio-Translation':'1'}:{'X-Translation-Key':pairingKey.trim()})},body:JSON.stringify({from,to,groups:plan.groups}),signal:controller.current.signal})
+      const response=local?await fetch('/__local-translation',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify({from,to,groups:plan.groups}),signal:controller.current.signal}):await deviceRequest('/translate',{from,to,groups:plan.groups},controller.current.signal)
       const result=await response.json()
       if(!response.ok)throw new Error(result.error||'Local translation unavailable.')
       if(translationSnapshot(latest.current)!==snapshot)throw new Error('The entry changed while translating. Nothing was replaced; click Translate again. / La entrada cambió; vuelve a traducir.')
@@ -30,7 +33,9 @@ export function LocalTranslationInput(props) {
     finally {controller.current=null;setBusy(false)}
   }
   return h('div',null,h('section',{className:'ministry-translation'},
-    !local&&h('details',{className:'ministry-translation-notice'},h('summary',null,'Connect local AI / Conectar IA local'),h('p',null,'Start the local translation helper and LM Studio on this PC. Open the pairing page, then paste its key here. The key stays in this editor’s memory only.'),h('a',{href:'http://127.0.0.1:3334',target:'_blank',rel:'noopener noreferrer'},'Open pairing page / Abrir conexión ↗'),h('label',null,'Pairing key / Clave de conexión',h('input',{type:'password',autoComplete:'off',value:pairingKey,onChange:e=>setPairingKey(e.target.value),disabled:busy,style:{display:'block',width:'100%',marginTop:8,padding:10}}))),
+    !local&&h('details',{className:'ministry-translation-notice'},h('summary',null,trusted?'Trusted browser / Navegador autorizado':'Connect local AI / Conectar IA local'),
+      trusted?h('div',null,h('p',null,'This browser reconnects automatically for 90 days while the helper and LM Studio run. / Reconexión automática durante 90 días.'),h('button',{type:'button',disabled:busy,onClick:async()=>{setBusy(true);try{const r=await deviceRequest('/unpair',{});if(!r.ok)throw Error('Cannot revoke pairing. Start the helper and try again.');await forgetDevice();setTrusted(false);setMessage('Browser unpaired. / Navegador desconectado.')}catch(e){setMessage(e.message)}finally{setBusy(false)}}},'Unpair this browser / Desvincular navegador')):
+      h('div',null,h('p',null,'One-time setup: open the local pairing page, copy its key, then trust this browser. Use only your personal browser profile. / Autoriza tu navegador personal una vez.'),h('a',{href:'http://127.0.0.1:3334',target:'_blank',rel:'noopener noreferrer'},'Open pairing page / Abrir conexión ↗'),h('label',null,'Pairing key / Clave de conexión',h('input',{type:'password',autoComplete:'off',value:pairingKey,onChange:e=>setPairingKey(e.target.value),disabled:busy,style:{display:'block',width:'100%',marginTop:8,padding:10}})),h('button',{type:'button',disabled:busy,onClick:async()=>{setBusy(true);try{await pairBrowser(pairingKey);setPairingKey('');setTrusted(true);setMessage('Browser trusted. Future translations reconnect automatically. / Navegador autorizado.')}catch(e){setMessage('Pairing failed. Check the helper and browser local-device permission. '+e.message)}finally{setBusy(false)}}},'Trust this browser / Autorizar este navegador'))),
     h('div',{className:'ministry-translation-actions','aria-label':'Translation direction / Dirección de traducción'},
       h('button',{className:'ministry-translation-button',type:'button',disabled:busy||props.readOnly,onClick:()=>translate('en','es')},'English → Español'),
       h('button',{className:'ministry-translation-button',type:'button',disabled:busy||props.readOnly,onClick:()=>translate('es','en')},'Español → English'),
