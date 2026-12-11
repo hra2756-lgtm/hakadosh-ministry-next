@@ -3,7 +3,7 @@ import { structureTool } from 'sanity/structure'
 import { post } from './schema/post.js'
 import { prophecy } from './schema/prophecy.js'
 import { ProphecyBoard, archiveStructure } from './components/prophecy-board.js'
-import {LocalTranslationInput} from './components/local-translation.js'
+import {LocalTranslationInput} from './components/local-translation.jsx'
 
 // Keep testing first; each workspace has its own dataset and clear destination.
 const workspace = (dataset, title) => ({
