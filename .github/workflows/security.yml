@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -43,6 +43,9 @@ jobs:
 
       - name: Run lint
         run: npm run lint
+
+      - name: Verify ESLint compatibility preserves diagnostics
+        run: node --test scripts/eslint-compat.test.mjs
 
       - name: Validate curated music playlist
         run: node --test scripts/music.test.mjs
@@ -68,8 +71,8 @@ jobs:
   studio:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
