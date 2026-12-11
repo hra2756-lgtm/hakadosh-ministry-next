@@ -44,6 +44,9 @@ jobs:
       - name: Run lint
         run: npm run lint
 
+      - name: Verify ESLint compatibility preserves diagnostics
+        run: node --test scripts/eslint-compat.test.mjs
+
       - name: Validate curated music playlist
         run: node --test scripts/music.test.mjs
 
