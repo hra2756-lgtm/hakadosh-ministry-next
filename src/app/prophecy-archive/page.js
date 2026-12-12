@@ -1,6 +1,7 @@
 import {ProphecyAccuracy} from '../../lib/prophecy-accuracy'
 import {fulfillmentOptions} from '../../lib/prophecy-metrics.mjs'
 import {ProphecyMessage} from '../components/prophecy-message'
+import {PanelArt} from '../components/panel-art'
 import Link from 'next/link'
 
 import { getLanguage } from '../../lib/language'
@@ -14,10 +15,10 @@ function ArchiveRecord({ record: r, language, text: t, selected }) {
   const date = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(language === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', ...(value.includes('T')?{hour:'2-digit',minute:'2-digit'}:{}), timeZone: 'UTC' }).format(new Date(value))+(value.includes('T')?' UTC':'') : '—'
   const bilingual=(en,es)=>language==='es'?es:en
   const sourceList=items=>items?.length ? <ul>{items.map((s,i)=><li key={i}><a href={s.links?.[language]||s.url} target="_blank" rel="noopener noreferrer">{label(s.title,language)||s.url} ↗</a><p>{s.publisher}{s.publishedAt?' · '+date(s.publishedAt):''}</p><p>{label(s.context,language)}</p></li>)}</ul> : <p>{t.noEvidence}</p>
-  return <details data-gold-glow className={styles.record} id={`entry-${r.id}`} open={selected===r.id}>
+  return <details data-gold-glow data-frame="archive" data-workflow={r.workflow} className={styles.record} id={`entry-${r.id}`} open={selected===r.id}>
     <summary className={styles.row}>
+      <PanelArt />
       <div className={styles.description}>
-        <span className={styles.recordId}>PROP / {r.sharedAt.slice(0, 4)} · {r.id}</span>
         <h3>{label(r.title, language)}</h3>
         <div className={styles.tags}><span>{label(prophecyTypes[r.type], language)}</span>{recordTags(r).map(tag=><span key={tag.key}>#{tag[language]}</span>)}</div>
       </div>
@@ -64,7 +65,7 @@ export default async function ProphecyArchivePage({ searchParams }) {
   const data=await readArchive()
   const allRecords=data.records
   const availableTopics=new Map(allRecords.flatMap(r=>recordTags(r).map(tag=>[tag.key,tag[language]])))
-  const t = archiveText[language], filters = {...archiveFilters(params),group:'timeline',sort:'newest',year:''}
+  const t = archiveText[language], filters = {...archiveFilters(params),group:'timeline',year:''}
   const records = filterArchive(allRecords, filters)
   const years = [...new Set(allRecords.map(r => r.sharedAt.slice(0, 4)))].sort().reverse()
   const href = patch => '/prophecy-archive?' + new URLSearchParams(Object.entries({...filters, ...patch}).filter(([,v]) => v)).toString()
@@ -84,33 +85,54 @@ export default async function ProphecyArchivePage({ searchParams }) {
     <dl className={styles.stats}>
       {[[allRecords.length,language==='es'?'Entradas publicadas':'Published entries'],[availableTopics.size,t.topicCount],[years.length,t.yearCount],[allRecords.reduce((sum,r)=>sum+r.updates,0),t.updates]].map(([value,name])=><div key={name}><dt>{name}</dt><dd>{String(value).padStart(2,'0')}</dd></div>)}
     </dl>
-    {data.ok&&<ProphecyAccuracy externalControls records={allRecords.map(({workflow,fulfillment})=>({workflow,fulfillment}))} language={language} selectedWorkflow={filters.workflow} workflowLinks={Object.fromEntries(['open','followUp','inReview','closed'].map(workflow=>[workflow,href({workflow:filters.workflow===workflow?'':workflow})]))} scope={language==='es'?'Todas las entradas publicadas. Los filtros no cambian este gráfico.':'All published entries. Filters do not change this chart.'}/>}
-    <section data-gold-glow className={styles.discovery} aria-label={t.search}>
+    {data.ok&&<ProphecyAccuracy
+      externalControls
+      records={allRecords.map(({workflow,fulfillment})=>({workflow,fulfillment}))}
+      language={language}
+      selectedWorkflow={filters.workflow}
+      workflowLinks={Object.fromEntries(['open','followUp','inReview','closed'].map(workflow=>[workflow,href({workflow:filters.workflow===workflow?'':workflow})]))}
+      scope={language==='es'?'Todas las entradas publicadas. Los filtros no cambian este gráfico.':'All published entries. Filters do not change this chart.'}
+    >
+      <PanelArt />
+    </ProphecyAccuracy>}
+    <section data-gold-glow data-frame="archive" className={styles.discovery} aria-label={t.search}>
+      <PanelArt />
       <nav className={styles.topics} aria-label={t.byTopic}>
         <Link href={href({topic:''})} aria-current={!filters.topic ? 'true' : undefined}>{t.allTopics}<span>{allRecords.length}</span></Link>
         {[...availableTopics].map(([key,value])=><Link key={key} href={href({topic:key})} aria-current={filters.topic===key ? 'true':undefined}>{value}<span>{allRecords.filter(r=>recordTags(r).some(tag=>tag.key===key)).length}</span></Link>)}
       </nav>
-      <form className={styles.filters} action="/prophecy-archive" role="search">
-        <input type="hidden" name="topic" value={filters.topic}/>
-        <div className={styles.search}><label htmlFor="archive-q">{t.search}</label><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="archive-q" name="q" type="search" maxLength={180} defaultValue={filters.q} placeholder={t.placeholder}/><button type="submit">{t.apply} <span aria-hidden="true">↗</span></button></div></div>
-        <div className={styles.filterGrid}>
-          <label>{t.type}<select name="type" defaultValue={filters.type}><option value="">{t.allTypes}</option>{Object.entries(prophecyTypes).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
-          <label>{t.status}<select name="workflow" defaultValue={filters.workflow}><option value="">{t.allStatuses}</option>{Object.entries(workflowStatuses).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
-          <label>{t.results}<select name="status" defaultValue={filters.status}><option value="">{t.allStatuses}</option>{Object.entries(statuses).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
-          <label>{t.from}<input type="date" name="from" defaultValue={filters.from}/></label>
-          <label>{t.to}<input type="date" name="to" defaultValue={filters.to}/></label>
-        </div>
-        <div className={styles.filterBottom}>
-          <Link href="/prophecy-archive">{t.clear} ↺</Link>
-        </div>
-      </form>
+      <details className={styles.filters} data-archive-search>
+        <summary>
+          <h2 id="archive-search-title">{t.search}<span aria-hidden="true" /></h2>
+        </summary>
+        <form id="archive-filters" action="/prophecy-archive" role="search">
+          <input type="hidden" name="topic" value={filters.topic}/>
+          <div className={styles.search}><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="archive-q" aria-labelledby="archive-search-title" name="q" type="search" maxLength={180} defaultValue={filters.q} placeholder={t.placeholder}/><button type="submit">{t.apply} <span aria-hidden="true">↗</span></button></div></div>
+          <div className={styles.filterGrid}>
+            <label>{t.type}<select name="type" defaultValue={filters.type}><option value="">{t.allTypes}</option>{Object.entries(prophecyTypes).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
+            <label>{t.status}<select name="workflow" defaultValue={filters.workflow}><option value="">{t.allStatuses}</option>{Object.entries(workflowStatuses).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
+            <label>{t.results}<select name="status" defaultValue={filters.status}><option value="">{t.allStatuses}</option>{Object.entries(statuses).map(([key,value])=><option key={key} value={key}>{label(value,language)}</option>)}</select></label>
+            <label>{t.from}<input type="date" name="from" defaultValue={filters.from}/></label>
+            <label>{t.to}<input type="date" name="to" defaultValue={filters.to}/></label>
+          </div>
+          <div className={styles.filterBottom}>
+            <Link href="/prophecy-archive">{t.clear} ↺</Link>
+          </div>
+        </form>
+      </details>
     </section>
-    <div className={styles.resultsBar}><p><strong>{String(records.length).padStart(2,'0')}</strong> {t.showing}</p><span>{filters.sort === 'newest' ? '↓ '+t.newest : '↑ '+t.oldest}</span></div>
+    <h2 className={styles.entriesTitle}>{language==='es'?'Entradas de profecías':'Prophecy Entries'}</h2>
+    <div className={styles.resultsBar}>
+      <p><strong>{String(records.length).padStart(2,'0')}</strong> {t.showing}</p>
+      <select id="archive-sort" form="archive-filters" name="sort" aria-label={t.sort} defaultValue={filters.sort}>
+        <option value="newest">↓ {t.newest}</option>
+        <option value="oldest">↑ {t.oldest}</option>
+      </select>
+    </div>
     {filters.from && filters.to && filters.from > filters.to && <p role="alert" data-gold-glow className={styles.empty}>{t.dateError}</p>}
     {!records.length ? <div data-gold-glow className={styles.empty}><h2>{t.empty}</h2><p>{t.emptyHelp}</p><Link href="/prophecy-archive">{t.clear} →</Link></div> : <section className={styles.group}>
       <div className={styles.columns} aria-hidden="true">{fields.map(field=><span key={field}>{field}</span>)}<span/></div>
       {records.map(record=><ArchiveRecord key={record.id} record={record} language={language} text={t} selected={params.entry}/>)}
     </section>}
-    <aside className={styles.method}><span aria-hidden="true">✦</span><div><h2>{t.methodTitle}</h2><p>{t.method}</p></div></aside>
   </div>
 }

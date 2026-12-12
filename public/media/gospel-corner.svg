@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+  <defs>
+    <linearGradient id="leaf" x2="0.4" y2="1">
+      <stop stop-color="#fff3b0"/>
+      <stop offset=".48" stop-color="#deb767"/>
+      <stop offset="1" stop-color="#926024"/>
+    </linearGradient>
+    <g id="branch">
+      <path d="M10 95V42Q10 32 19 27L27 19" fill="none" stroke="#cb9f52"/>
+      <path d="M10 137L8 111L10 105L12 111Z M10 104L7 99L10 94L13 99Z" fill="url(#leaf)"/>
+      <path d="M10 111L5 99L10 87L15 99Z" fill="none" stroke="#d5b261" stroke-width=".85"/>
+      <path d="M14 88C14 54 38 54 31 39C27 30 13 39 20 46C23 49 27 46 25 43" fill="none" stroke="url(#leaf)" stroke-width="1.4"/>
+      <path d="M13 71C11 63 13 53 20 50C21 56 15 59 13 71ZM18 69C21 59 28 56 33 57C30 64 24 61 18 69ZM17 79C16 71 23 66 26 67C25 72 20 72 17 79Z" fill="url(#leaf)"/>
+      <path d="M27 26Q34 19 45 21Q30 28 27 26" fill="url(#leaf)"/>
+      <circle cx="25" cy="43" r="1.9" fill="#ffe79e"/>
+      <circle cx="10" cy="82" r="1.6" fill="#ffe79e"/>
+    </g>
+  </defs>
+  <use href="#branch"/>
+  <use href="#branch" transform="matrix(0 1 1 0 0 0)"/>
+  <path d="M5 5L24 11L31 31L11 24Z" stroke="#d6aa54" fill="#100e0c"/>
+  <path d="M8 8L21 14L28 28L14 21Z" fill="url(#leaf)"/>
+  <path d="M8 8L28 28L14 21Z" fill="#ae772d"/>
+  <path d="M34 23Q35 34 45 34Q35 35 34 45Q33 35 23 34Q33 33 34 23" fill="#ffe6a2"/>
+</svg>

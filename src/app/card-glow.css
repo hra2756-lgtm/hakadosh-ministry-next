@@ -186,3 +186,70 @@ body :is(
   [data-gold-glow],
   [data-accuracy],
   [data-workflow-link]){box-shadow:none!important;}}
+
+/* Parchment panels framed by a black inset and an illuminated gold edge. */
+body :is(.bible-reading-panel, .bible-welcome)[class] {
+  background: #f3efdf;
+  color: #302d25;
+  border: 4px solid #000;
+  box-shadow: 0 0 0 2px #e8ca78, 0 0 0 7px #f3cf7b16, 0 0 30px #f1c66845;
+}
+@media (hover: hover) and (pointer: fine) {
+  body :is(.bible-reading-panel, .bible-welcome)[class]:hover {
+    border-color: #000;
+    box-shadow: 0 0 0 2px #ffe4a0, 0 0 0 7px #f3cf7b26, 0 0 38px #f1c66870;
+  }
+}
+body :is(.bible-reading-panel, .bible-welcome)[class]:focus-within {
+  border-color: #000;
+  box-shadow: 0 0 0 2px #ffe4a0, 0 0 0 7px #f3cf7b26, 0 0 38px #f1c66870;
+}
+body .blog-discovery .blog-heading h1,
+body .blog-discovery .blog-search label,
+body .blog-discovery .blog-search a,
+body .youtube-channel-header .youtube-channel-copy h1 a,
+body .youtube-channel-header .youtube-channel-url,
+body .social-card :is(h3, .social-handle, .social-arrow) {
+  color: #f5dc93;
+}
+body .blog-discovery .blog-heading > p,
+body .youtube-channel-header :is(.youtube-channel-meta, .youtube-channel-meta span, .youtube-channel-description, .youtube-statistics-note),
+body .social-card .social-description {
+  color: #ded8c9;
+}
+.blog-discovery .blog-search :is(input, select) {
+  background: #080808;
+}
+.blog-discovery .blog-search input::placeholder {
+  color: #bfb8a7;
+}
+@media (max-width: 360px) {
+  .blog-discovery .blog-search input[type="search"] { padding-inline: 8px; }
+  .blog-discovery input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+  .blog-discovery .blog-search input::placeholder { font-size: .75rem; }
+  .youtube-channel-header .youtube-channel-url { font-size: .85rem; }
+}
+.social-card .social-cta,
+.youtube-channel-header .hero-button-secondary {
+  background: linear-gradient(105deg, #a076253f, #e6c76b14);
+  color: #efd38b;
+  border-color: #a48c50;
+}
+.social-card:is(:hover, :focus-visible) .social-cta,
+.youtube-channel-header .hero-button-secondary:is(:hover, :focus-visible) {
+  background: #372c17;
+  border-color: #ffe4a0;
+  color: #ffe4a0;
+}
+
+/* Platform colors for the Connect with Us logos. */
+body .social-card-instagram .social-icon {
+  background: radial-gradient(circle at 30% 105%, #ffdc80 0%, #fcaf45 22%, #f77737 36%, #e1306c 55%, #c13584 68%, #833ab4 82%, #405de6 100%);
+  color: #fff;
+  border-color: #c13584;
+}
+body .social-card-x .social-icon {
+  background: #000;
+  color: #fff;
+  border-color: #333;
+}

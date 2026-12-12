@@ -40,6 +40,11 @@ body{
   padding: clamp(12px, 2.2vw, 22px) clamp(16px, 5vw, 68px) 6px;
 }
 
+/* Keep open menus above the floating chat launcher on short screens. */
+.header:has([data-header-menu][open]) {
+  z-index: 51;
+}
+
 .header-top {
   display: flex;
   justify-content: space-between;
@@ -117,22 +122,27 @@ body:has(> main > [data-link-hub]) > .header {
   filter: brightness(.42) sepia(.35);
 }
 
-.site-navigation,
-.language-options {
+.header [data-frame="menu"] {
   position: absolute;
   top: calc(100% + 10px);
-  border: 1px solid var(--ministry-border);
-  background: var(--ministry-navy-deep);
+  padding: 20px;
+  border: 1px solid #c7a75f;
+  background: #080808;
   box-shadow: 0 18px 50px #000a;
+}
+
+/* The choices scroll within the fixed ornamental edges on short screens. */
+.header-menu-items {
+  max-height: calc(100dvh - 134px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a48c50 transparent;
+  scrollbar-width: thin;
 }
 
 .site-navigation {
   left: 0;
   width: min(300px, calc(100vw - 32px));
-  max-height: calc(100dvh - 90px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 14px;
   border-radius: 18px;
   text-align: left;
 }
@@ -140,18 +150,23 @@ body:has(> main > [data-link-hub]) > .header {
 .site-navigation-label{padding:10px 14px 14px;color:#c9c3b4;font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;}
 .site-navigation a{display:flex;align-items:center;gap:14px;padding:14px;color:#e6c76b;border-radius:10px;text-decoration:none;font-size:1rem;line-height:1.4;}
 .site-navigation-icon{flex-shrink:0;width:22px;height:22px;}
-.site-navigation a:hover,.site-navigation a[aria-current="page"]{color:#f5e19c;background:var(--ministry-navy-hover);}
+.site-navigation a:is(:hover,[aria-current="page"]),
+.language-options button:is(:hover,[aria-pressed="true"]){
+  color:#ffe5a0;
+  background:linear-gradient(105deg,#a076253f,#e6c76b14);
+  box-shadow:inset 0 0 0 1px #e6c76b59;
+}
+@media(max-height:600px){.site-navigation a{padding-block:11px;}}
 .site-navigation a:focus-visible{outline:2px solid #f5e19c;outline-offset:-2px;}
 
-.language-options {
+.header .language-options {
+  --corner: 54px;
   right: 0;
-  width: 190px;
-  padding: 8px;
+  width: min(208px, calc(100vw - 32px));
   border-radius: 16px;
 }
 
 .language-options button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;width:100%;padding:12px 14px;border:0;border-radius:10px;background:transparent;color:#e6c76b;text-align:left;font:inherit;cursor:pointer;}
-.language-options button:hover,.language-options button[aria-pressed="true"]{background:var(--ministry-navy-hover);color:#f5e19c;}
 .language-options button:focus-visible{outline:2px solid #f5e19c;outline-offset:-2px;}
 .language-help{padding:12px;color:#c9c3b4;font-size:0.85rem;line-height:1.5;}
 
@@ -298,7 +313,7 @@ body:has(> main > [data-link-hub]) > .header {
 .social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:1080px;margin:0 auto 64px;}
 .social-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:40px 28px 32px;border:1px solid rgba(230,199,107,.32);border-radius:24px;background:radial-gradient(ellipse at top,rgba(230,199,107,.08),transparent 70%),#080808;color:#e6c76b;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s;}
 .social-card:hover{transform:translateY(-4px);border-color:#e6c76b;box-shadow:0 14px 40px rgba(230,199,107,.08);}
-.social-arrow{position:absolute;right:24px;top:20px;font-size:1.4rem;color:#c4a953;}
+.social-arrow{position:absolute;right:36px;top:31px;font-size:1.4rem;color:#c4a953;}
 .social-icon{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border:1px solid rgba(230,199,107,.2);border-radius:26px;background:rgba(230,199,107,.04);margin-bottom:22px;}
 .social-icon svg{width:52px;height:52px;}
 .social-card-x .social-icon svg{width:44px;height:44px;}
@@ -334,7 +349,7 @@ body:has(> main > [data-link-hub]) > .header {
   .connect-title{letter-spacing:-.7px;}
   .social-grid{grid-template-columns:1fr;gap:20px;margin-bottom:40px;}
   .social-card{padding:32px 22px;}
-  .contact-panel,.contact-email-card{padding:28px 20px;border-radius:18px;}
+  .contact-panel,.contact-email-card{padding:32px 24px;border-radius:18px;}
   .contact-fields{grid-template-columns:1fr;gap:0;}
   .contact-submit{width:100%;}
 }
@@ -424,3 +439,22 @@ body:has(> main > [data-link-hub]) > .header {
 @media(max-width:1000px){.youtube-watch-layout{grid-template-columns:minmax(0,1fr);}.youtube-queue-list{max-height:420px;}.youtube-queue-item{grid-template-columns:24px 150px minmax(0,1fr);}.youtube-queue-copy strong{font-size:.95rem;}.youtube-queue-copy>span,.youtube-queue-copy time{font-size:.8rem;}}
 @media(max-width:640px){.youtube-channel-header{padding:22px 18px;gap:18px;flex-direction:column;}.youtube-channel-logo{flex-basis:auto;width:96px;}.youtube-channel-actions .hero-button{padding:11px 17px;}.youtube-channel-header .youtube-channel-actions{gap:8px;}.youtube-queue-item{grid-template-columns:16px 100px minmax(0,1fr);gap:6px;padding:10px 6px;}.youtube-queue-copy strong{font-size:.83rem;}.youtube-queue-copy>span,.youtube-queue-copy time{font-size:.68rem;}.youtube-featured-copy{padding:18px;}}
 @media(max-width:640px){.youtube-watch-shorts .youtube-featured .youtube-preview,.youtube-watch-shorts .youtube-featured .youtube-player iframe{height:auto;min-height:0;aspect-ratio:9/16;}.youtube-watch-shorts .youtube-preview img{width:100%;}}
+
+/* Keep settled content readable while its next server response is pending. */
+#site-navigation-status:not(:empty) {
+  position: fixed;
+  z-index: 80;
+  inset: 12px auto auto 50%;
+  transform: translateX(-50%);
+  padding: .45rem 1rem;
+  border: 1px solid #b99b50;
+  border-radius: 999px;
+  background: #17140e;
+  color: #fff0c4;
+  box-shadow: 0 2px 12px #0008;
+}
+#site-navigation-status a { color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .14s; }
+}

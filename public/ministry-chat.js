@@ -1,7 +1,7 @@
 (() => {
   const root = document.querySelector('[data-ministry-chat]')
   if (!root || root.dataset.ready) return
-  const es = root.dataset.language === 'es'
+  let es = root.dataset.language === 'es'
   const dialog = root.querySelector('dialog'), launch = root.querySelector('.chat-launch')
   const form = root.querySelector('form'), input = root.querySelector('textarea'), send = root.querySelector('.chat-send')
   const log = root.querySelector('.chat-messages'), status = root.querySelector('.chat-status'), scroll = root.querySelector('.chat-scroll')
@@ -108,6 +108,27 @@
   }))
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit() }
+  })
+  document.addEventListener('ministry:language', event => {
+    const translated = event.detail.querySelector('[data-ministry-chat]')
+    if (!translated) return
+    root.dataset.language = translated.dataset.language
+    es = root.dataset.language === 'es'
+    // Update only the interface. The current draft, prior messages and any
+    // pending reply belong to the same conversation in this document.
+    for (const selector of ['.chat-launch-copy', '.chat-heading p', '.chat-intro',
+      '.chat-privacy summary', '.chat-privacy p', '.chat-form label', '.chat-clear',
+      '.chat-send', '.chat-footer a', '.chat-footer span', '.chat-starters button']) {
+      const sources = translated.querySelectorAll(selector)
+      root.querySelectorAll(selector).forEach((target, index) => {
+        target.replaceChildren(...sources[index].childNodes)
+      })
+    }
+    for (const selector of ['.chat-launch', '.chat-close', '.chat-messages']) {
+      root.querySelector(selector).setAttribute('aria-label', translated.querySelector(selector).getAttribute('aria-label'))
+    }
+    input.placeholder = translated.querySelector('textarea').placeholder
+    if (pending) status.textContent = es ? 'Buscando en los recursos del ministerio…' : 'Looking through ministry resources…'
   })
   root.dataset.ready = 'true'
 })()

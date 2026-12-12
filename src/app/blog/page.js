@@ -6,6 +6,7 @@ import { blogFilters, filterBlogPosts } from '../../lib/blog-search.mjs'
 import { blogText } from '../../lib/blog-translations.mjs'
 import { BlogDate, BlogImage } from '../components/blog-content'
 import { BlogActions } from '../components/blog-actions'
+import { PanelArt } from '../components/panel-art'
 
 export async function generateMetadata() { return getPageMetadata('blog') }
 function Card({post,featured,text,language,tone}) {
@@ -29,14 +30,15 @@ export default async function Page({searchParams}) {
  const pages=Math.max(1,Math.ceil(filtered.length/BLOG_PAGE_SIZE)),page=Math.min(pageNumber(params?.page),pages)
  const posts=filtered.slice((page-1)*BLOG_PAGE_SIZE,page*BLOG_PAGE_SIZE).map(p=>localizePost(p,language)).filter(Boolean)
  const active=Object.values(filters).some(Boolean),featured=!active&&page===1?posts[0]:null
- const older=featured?posts.slice(1):posts,groups=new Map()
- for(const post of older){const month=post.publishedAt.slice(0,7);if(!groups.has(month))groups.set(month,[]);groups.get(month).push(post)}
+
+
  const months=[...new Set(response.posts.map(p=>p.publishedAt?.slice(0,7)).filter(Boolean))].sort().reverse()
  const monthLabel=month=>new Intl.DateTimeFormat(language==='es'?'es-MX':'en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'))
  const href=n=>'/blog?'+new URLSearchParams({...filters,page:String(n)})
  return <section className="blog-shell">
   <p className="content-eyebrow blog-page-label">Hakadosh Ministry · Blog</p>
-  <div className="blog-discovery">
+  <div className="blog-discovery" data-frame="black">
+  <PanelArt />
   <header className="blog-heading"><h1>{text.title}</h1><p>{text.intro}</p></header>
   <form className="blog-search" action="/blog" role="search">
    <div className="blog-search-query"><label htmlFor="blog-query">{text.search}</label><input id="blog-query" type="search" name="q" maxLength={160} defaultValue={filters.q} placeholder={text.searchHint}/></div>
@@ -46,11 +48,19 @@ export default async function Page({searchParams}) {
    <button className="hero-button hero-button-primary" type="submit">{text.apply}</button>{active&&<Link href="/blog">{text.clear}</Link>}
   </form>
   </div>
+  <div data-blog-results>
   {!response.ok?<p className="blog-empty" role="status">{text.unavailable}</p>:!posts.length?<p className="blog-empty">{active?text.noMatches:text.empty}</p>:<>
-   {featured&&<Card post={featured} featured text={text} language={language} tone={tones.get(featured.id)}/>}
-   {featured&&older.length>0&&<h2 className="blog-archive-title">{text.older}</h2>}
-   {[...groups].map(([month,items])=><section className="blog-month-group" key={month}><h2>{monthLabel(month)}</h2><div className="blog-grid">{items.map(p=><Card key={p.id} post={p} text={text} language={language} tone={tones.get(p.id)}/>)}</div></section>)}
-  </>}
+   <div className="blog-carousel" data-blog-carousel>
+    <div className="blog-carousel-controls" hidden data-carousel-controls>
+     <button type="button" data-carousel-prev aria-label={text.previous} aria-controls="blog-carousel-track">←</button>
+     <span data-carousel-status aria-live="polite" aria-atomic="true" />
+     <button type="button" data-carousel-next aria-label={text.next} aria-controls="blog-carousel-track">→</button>
+    </div>
+    <div id="blog-carousel-track" className="blog-carousel-track" data-carousel-track>
+     {posts.map(p=><Card key={p.id} post={p} featured={p===featured} text={text} language={language} tone={tones.get(p.id)}/>)}
+    </div>
+   </div>  </>}
   {pages>1&&<nav className="blog-pagination" aria-label={text.page}>{page>1&&<a href={href(page-1)}>{text.previous}</a>}<span>{text.page} {page} / {pages}</span>{page<pages&&<a href={href(page+1)}>{text.next}</a>}</nav>}
+  </div>
  </section>
 }

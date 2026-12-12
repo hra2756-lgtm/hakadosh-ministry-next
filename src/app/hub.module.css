@@ -215,18 +215,43 @@
 }
 
 .daily .verseCard {
+  --corner: clamp(72px, 7vw, 96px);
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: clamp(14px, 3vw, 24px);
-  border: 1px solid #bc9c60;
+  padding: 22px clamp(24px, 4vw, 38px) 32px;
+  border: 4px solid #000;
   border-radius: 20px;
-  background: radial-gradient(ellipse at right top, #273954, transparent 70%), #111e31;
+  background: #f3efdf;
+  color: #302d25;
+  box-shadow: 0 0 0 2px #e8ca78, 0 0 0 7px #f3cf7b16, 0 0 30px #f1c66845;
 }
 
-.daily .verseCard[data-testament='new'] {
-  background: radial-gradient(ellipse at right top, #582e3e, transparent 70%), #2d1620;
+.hub .daily .verseCard:is(:hover, :focus-visible) {
+  border-color: #000;
+  box-shadow: 0 0 0 2px #ffe4a0, 0 0 0 7px #f3cf7b26, 0 0 38px #f1c66870;
+}
+
+.verseStar {
+  align-self: center;
+  color: #d5b745;
+  font-size: 2.25rem;
+  line-height: 1;
+  margin: 4px 0 8px;
+}
+
+.verseCard .verseLanguage,
+.verseCard .arrow {
+  color: #796020;
+}
+
+.verseCard[data-testament='old'] .verseReference {
+  color: #244564;
+}
+
+.verseCard[data-testament='new'] .verseReference {
+  color: #7b3049;
 }
 
 .verseLanguage,
@@ -258,7 +283,7 @@
 
 .verseReference small {
   margin-left: .35em;
-  color: #e6ddc9;
+  color: #6b6554;
   white-space: nowrap;
 }
 
@@ -431,4 +456,55 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroVideo, .emblem img, .shortcut svg { transition: none; }
+}
+
+/* Camera-style carousel: a raised central card and overlapping previews. */
+.track[data-carousel='true'] {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-columns: auto;
+  overflow: hidden;
+  padding: 40px 0 48px;
+  margin: 0 -12px;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+.track[data-carousel='true'] .featureCard {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: min(62%, 340px);
+  background: #f3efdf;
+  color: #302d25;
+  border: 2px solid #d5b745;
+  box-shadow: 0 15px 35px #0009;
+  transition: transform .4s ease, filter .4s ease, box-shadow .4s ease;
+}
+.track[data-carousel='true'] .featureCard[data-position='center'] {
+  z-index: 3;
+  transform: translateX(0) scale(1);
+  box-shadow: 0 0 22px #e8bd4940, 0 18px 38px #000a;
+}
+.track[data-carousel='true'] .featureCard[data-position='left'] {
+  z-index: 1;
+  transform: translateX(-66%) scale(.82);
+  filter: brightness(.72);
+}
+.track[data-carousel='true'] .featureCard[data-position='right'] {
+  z-index: 1;
+  transform: translateX(66%) scale(.82);
+  filter: brightness(.72);
+}
+.track[data-carousel='true'] .cardArt { aspect-ratio: 4 / 3; }
+.track[data-carousel='true'] .cardCaption { min-height: 150px; padding: 18px; }
+.track[data-carousel='true'] .cardCaption h3 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+.track[data-carousel='true'] :is(.itemLabel, .arrow) { color: #796020; }
+.track[data-carousel='true'] .cardCaption p { color: #625b4b; }
+.track[data-carousel='true'] .status { color: #625b4b; }
+@media (prefers-reduced-motion: reduce) {
+  .track[data-carousel='true'] .featureCard { transition: none; }
+}
+.track[data-carousel='true'] .featureCard[data-position='hidden'] {
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.7);
 }

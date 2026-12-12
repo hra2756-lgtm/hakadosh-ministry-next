@@ -3,6 +3,7 @@ import { bibles, isNewTestament, chapterHref, findBook, reference, searchBible, 
 import { gospelText } from '../../lib/gospel-translations.mjs'
 import { scriptureShare } from '../../lib/scripture-share.mjs'
 import { ScriptureShare } from '../components/scripture-share'
+import { PanelArt } from '../components/panel-art'
 import './gospel.css'
 
 export async function generateMetadata() { return getPageMetadata('gospel') }
@@ -56,11 +57,15 @@ export default async function GospelPage({ searchParams }) {
       <p>{t.intro}</p>
       <span className="gospel-edition">{t.version}</span>
     </header>
-    <section data-testament={isNewTestament(selectedBook.id) ? 'new' : 'old'} className="bible-search-panel" aria-label={t.search}>
+    <section data-frame="search" data-testament={isNewTestament(selectedBook.id) ? 'new' : 'old'} className="bible-search-panel" aria-label={t.search}>
+      <PanelArt />
       <div className="bible-search-controls">
       <form action="/gospel" method="get" className="bible-search-form" role="search">
         <label htmlFor="bible-query">{t.search}</label>
         <div className="bible-search-line">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+          </svg>
           <input id="bible-query" name="q" type="search" required maxLength={MAX_BIBLE_QUERY_LENGTH} defaultValue={readablePassageQuery(result)} placeholder={t.placeholder} aria-describedby="bible-search-help" />
           <button className="hero-button hero-button-primary" type="submit">{t.submit} <span aria-hidden="true">→</span></button>
         </div><p id="bible-search-help">{t.help}</p>
@@ -81,13 +86,14 @@ export default async function GospelPage({ searchParams }) {
     <div className="bible-layout">
       <aside className="bible-library" aria-label={t.books}>
         <h3>{t.books}</h3>
-        {[books.slice(0, 39), books.slice(39)].map((group, index) => <details data-testament={index ? 'new' : 'old'} key={index} open={index === (books.indexOf(selectedBook) >= 39 ? 1 : 0)}>
-          <summary>{index ? t.new : t.old}<span>{group.length}</span></summary>
+        {[books.slice(0, 39), books.slice(39)].map((group, index) => <details data-frame="testament" data-testament={index ? 'new' : 'old'} key={index} open={index === (books.indexOf(selectedBook) >= 39 ? 1 : 0)}>
+          <summary><PanelArt />{index ? t.new : t.old}<span>{group.length}</span></summary>
           <div className="bible-book-list">{group.map(book => <a href={chapterHref(book.id, 1)} key={book.id} aria-current={selectedBook.id === book.id && result.rows.length ? 'true' : undefined}>{book.name}<span>{book.chapters.length}</span></a>)}</div>
         </details>)}
       </aside>
       <section data-testament={isNewTestament(selectedBook.id) ? 'new' : 'old'} className="bible-reading-column" aria-label={t.passages}>
-        {result.type === 'browse' && <div className="bible-welcome">
+        {result.type === 'browse' && <div className="bible-welcome" data-frame="paper">
+          <PanelArt />
           <span aria-hidden="true" className="bible-welcome-symbol">✦</span>
           <h3>{t.welcome}</h3><p>{t.welcomeBody}</p>
           <div className="bible-start-links">{['GEN', 'PSA', 'JHN'].map(id => <a className="hero-button hero-button-secondary" key={id} href={chapterHref(id, 1)}>{reference(findBook(id, language), 1)} →</a>)}</div>
@@ -96,7 +102,8 @@ export default async function GospelPage({ searchParams }) {
         {result.type === 'words' && <div className="bible-result-heading"><h3>{t.results}</h3><p>{result.total} {t.found}</p></div>}
         {result.type === 'words' && !result.rows.length && <p className="bible-notice">{t.none}</p>}
         {!!result.rows.length && <>
-          <div className="bible-reading-panel">
+          <div className="bible-reading-panel" data-frame="paper">
+            <PanelArt />
             <div className="bible-reading-top">
             {singleChapter && <header className="bible-chapter-heading"><h3>{reference(selectedBook, selectedChapter, verseLabel)}</h3><p>{t.version}</p>
             </header>}
@@ -128,7 +135,8 @@ export default async function GospelPage({ searchParams }) {
             <span>{t.page} {result.page} {t.of} {result.pages}</span>
             {result.page < result.pages ? <a href={pageHref(result.page + 1)}>{t.next} →</a> : <span />}
           </nav>}
-          <aside className="bible-recommendation" aria-label={t.recommendation}>
+          <aside className="bible-recommendation" data-frame="testament" aria-label={t.recommendation}>
+            <PanelArt />
             <p className="gospel-eyebrow">{t.recommendation}</p><h3>{t.full}</h3><p>{t.recommendBody}</p>
             <div>{recommendations.map(({ book, chapter }) => <a key={`${book.id}.${chapter}`} className="hero-button hero-button-secondary" href={chapterHref(book.id, chapter)}>{reference(book, chapter)} →</a>)}</div>
           </aside>

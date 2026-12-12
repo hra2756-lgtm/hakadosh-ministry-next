@@ -2,7 +2,7 @@ import {prophecyBlocks,blocksText} from './prophecy-richtext.mjs'
 import {blogConfig, fetchBlog, safeHttpsUrl, validSlug} from './blog-data.mjs'
 import {cleanTag, tagKey, prophecyTypes, statuses} from './prophecy-archive.mjs'
 
-export const workflowStatuses={open:['Open','Abierta'],followUp:['Follow Up','Seguimiento'],inReview:['In Review','En revisión'],closed:['Closed','Cerrada']}
+export const workflowStatuses={open:['Open','Abierta'],followUp:['Follow Up','Seguimiento'],inReview:['In Motion','En movimiento'],closed:['Closed','Cerrada']}
 const pair=v=>[v?.en||v?.es||'',v?.es||v?.en||'']
 const sources=items=>(Array.isArray(items)?items:[]).flatMap(s=>{
   const shared=safeHttpsUrl(s.url), en=safeHttpsUrl(s.links?.en), es=safeHttpsUrl(s.links?.es)

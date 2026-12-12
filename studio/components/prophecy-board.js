@@ -6,7 +6,7 @@ import './prophecy-board.css'
 import {boardPage} from '../../src/lib/prophecy-metrics.mjs'
 import {ProphecyAccuracy} from '../../src/lib/prophecy-accuracy.js'
 
-const stages = {open:'Open / Abiertas',followUp:'Follow Up / Seguimiento',inReview:'In Review / En revisión',closed:'Closed / Cerradas'}
+const stages = {open:'Open / Abiertas',followUp:'Follow Up / Seguimiento',inReview:'In Motion / En movimiento',closed:'Closed / Cerradas'}
 export function CreationDate() {
   const created = useFormValue(['_createdAt'])
   return h('p',null,created ? new Date(created).toLocaleString() : 'Assigned automatically when saved / Se asigna al guardar')
