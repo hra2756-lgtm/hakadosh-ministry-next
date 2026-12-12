@@ -52,7 +52,7 @@ export const prophecy = defineType({
       {name:'date',title:'Timestamp / Fecha y hora',type:'datetime',initialValue:()=>new Date().toISOString(),validation:rule=>rule.required()},
       localized('note','Update or correction / Actualización o corrección'),sourceList('sources','Sources / Fuentes'),
     ],preview:{select:{date:'date',note:'note.en',es:'note.es'},prepare:({date,note,es})=>({title:date||'Update / Actualización',subtitle:note||es})}}]},
-    {name:'workflow',title:'Status / Estado',type:'string',group:'tracking',initialValue:'open',options:{list:[{title:'Open / Abierta',value:'open'},{title:'Follow Up / Seguimiento',value:'followUp'},{title:'In Review / En revisión',value:'inReview'},{title:'Closed / Cerrada',value:'closed'}]},validation:rule=>rule.required()},
+    {name:'workflow',title:'Status / Estado',type:'string',group:'tracking',initialValue:'open',options:{list:[{title:'Open / Abierta',value:'open'},{title:'Follow Up / Seguimiento',value:'followUp'},{title:'In Motion / En movimiento',value:'inReview'},{title:'Closed / Cerrada',value:'closed'}]},validation:rule=>rule.required()},
     {name:'status',title:'Outcome assessment / Evaluación del resultado',type:'string',group:'tracking',initialValue:'awaiting',options:{list:[
       {title:'Awaiting follow-up / Pendiente de seguimiento',value:'awaiting'},{title:'Under review / En revisión',value:'reviewing'},{title:'Outcome documented / Resultado documentado',value:'documented'},{title:'Inconclusive / No concluyente',value:'inconclusive'},{title:'Not observed / No observado',value:'notObserved'},{title:'Corrected / Corregido',value:'corrected'},
     ]},validation:rule=>rule.required()},

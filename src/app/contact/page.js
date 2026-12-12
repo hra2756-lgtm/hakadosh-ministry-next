@@ -1,5 +1,6 @@
 import { getLanguage, getPageMetadata } from '../../lib/language'
 import { getContactConfig, MINISTRY_EMAIL, SOCIAL_LINKS } from '../../lib/contact-config.mjs'
+import { PanelArt } from '../components/panel-art'
 
 export async function generateMetadata() {
   return getPageMetadata('contact')
@@ -34,7 +35,8 @@ export default async function Page() {
       </header>
       <section className="social-grid" aria-label={t.socialTitle}>
         {['instagram', 'x'].map(platform => (
-          <a className={`social-card social-card-${platform}`} href={SOCIAL_LINKS[platform]} target="_blank" rel="noopener noreferrer" key={platform}>
+          <a className={`social-card social-card-${platform}`} data-frame="black" href={SOCIAL_LINKS[platform]} target="_blank" rel="noopener noreferrer" key={platform}>
+            <PanelArt />
             <span className="social-arrow" aria-hidden="true">↗</span>
             <span className="social-icon"><PlatformIcon platform={platform} /></span>
             <h3>{platform === 'instagram' ? 'Instagram' : 'X'}</h3>
@@ -45,7 +47,8 @@ export default async function Page() {
           </a>
         ))}
       </section>
-      <section className="contact-panel" aria-labelledby="contact-form-title">
+      <section className="contact-panel" data-frame="navy" aria-labelledby="contact-form-title">
+        <PanelArt />
         <div className="contact-panel-heading">
           <h2 id="contact-form-title">{t.formTitle}</h2>
           <p>{t.formIntro}</p>
@@ -69,7 +72,8 @@ export default async function Page() {
           <noscript><p className="contact-status">{t.noScript}</p></noscript>
         </form>
       </section>
-      <section className="contact-email-card" aria-labelledby="contact-email-title">
+      <section className="contact-email-card" data-frame="navy" aria-labelledby="contact-email-title">
+        <PanelArt />
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="3" stroke="currentColor" strokeWidth="1.5" /><path d="m4 8 12 9L28 8" stroke="currentColor" strokeWidth="1.5" /></svg>
         <h2 id="contact-email-title">{t.emailTitle}</h2>
         <p>{t.emailBody}</p>

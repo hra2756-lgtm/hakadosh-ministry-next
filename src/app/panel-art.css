@@ -1,0 +1,109 @@
+/* Only panels marked by their page participate. The original surface stays underneath. */
+[data-frame] {
+  position: relative;
+  isolation: isolate;
+  --corner: clamp(70px, 8vw, 104px);
+  --frame-line: #c7a75f99;
+  --sky-opacity: .62;
+  --sky-filter: none;
+}
+
+.panel-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Limit the artwork to the edges, even on a chapter several screens long. */
+.panel-art::before, .panel-art::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 370px);
+  clip-path: inset(7px round 12px);
+  background: url(/media/gospel-sky.svg) right center / auto 100% no-repeat;
+  opacity: var(--sky-opacity);
+  filter: var(--sky-filter);
+  mask-image: linear-gradient(#000, #000a 50%, transparent 99%);
+}
+.panel-art::after {
+  inset: auto 0 0;
+  transform: rotate(180deg);
+}
+.panel-art > span {
+  position: absolute;
+  z-index: 1;
+  inset: 7px;
+  border: 1px solid var(--frame-line);
+  border-radius: 12px;
+}
+.panel-art > span + span {
+  transform: scaleY(-1);
+  border-color: transparent;
+}
+.panel-art > span::before, .panel-art > span::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: var(--corner);
+  aspect-ratio: 1;
+  background: url(/media/gospel-corner.svg) center/contain no-repeat;
+  filter: var(--corner-filter, none);
+}
+.panel-art > span::before { left: -6px; }
+.panel-art > span::after { right: -6px; transform: scaleX(-1); }
+
+/* Render the same network in warm ink on the light surfaces. */
+[data-frame="paper"] {
+  --frame-line: #aa7f35a6;
+  --sky-filter: grayscale(1) sepia(1) saturate(3) brightness(.62);
+  --sky-opacity: .43;
+  --corner-filter: brightness(.83) saturate(1.25);
+}
+[data-frame="paper"] > .panel-art {
+  background: linear-gradient(110deg, #ce9b3221, transparent 28% 72%, #ce9b3221);
+}
+[data-frame="navy"] > .panel-art, [data-frame="testament"] .panel-art {
+  background: radial-gradient(ellipse at center, transparent 32%, #02051166);
+}
+[data-frame="search"][data-testament="new"],
+[data-frame="testament"][data-testament="new"] { --sky-filter: hue-rotate(142deg); }
+
+/* The same black and gold finish at both menu and full panel sizes. */
+.page-content [data-frame="black"] {
+  background: #080808;
+  border: 1px solid #c7a75f;
+  color: #f5efdf;
+  box-shadow: 0 0 24px #e8bd491a;
+}
+[data-frame="archive"], [data-frame="menu"] {
+  --corner: 70px;
+}
+[data-frame="black"], [data-frame="archive"], [data-frame="menu"] {
+  --wash: #12110e;
+  --sky-opacity: .38;
+  --sky-filter: grayscale(1) sepia(1) saturate(2);
+}
+/* The chart follows its filter. Each entry follows its own status only while open. */
+[data-frame="archive"][data-workflow="open"] { --status-wash: #124831; --status-filter: hue-rotate(-62deg); --dot: #48d994; }
+[data-frame="archive"][data-workflow="followUp"] { --status-wash: #182f60; --status-filter: none; --dot: #68a6ff; }
+[data-frame="archive"][data-workflow="inReview"] { --status-wash: #472968; --status-filter: hue-rotate(58deg); --dot: #c18aff; }
+[data-frame="archive"][data-workflow="closed"] { --status-wash: #594718; --status-filter: hue-rotate(195deg); --dot: #e4c465; }
+[data-frame="archive"][data-workflow]:is([data-accuracy], details[open]) {
+  --wash: var(--status-wash);
+  --sky-filter: var(--status-filter);
+  --sky-opacity: .42;
+}
+[data-frame="black"] > .panel-art,
+[data-frame="menu"] > .panel-art,
+[data-frame="archive"] > .panel-art,
+[data-frame="archive"] > summary > .panel-art {
+  background: radial-gradient(ellipse at top, var(--wash), transparent 120%), #050505;
+}
+[data-accuracy][data-workflow] [data-workflow-link]:not([aria-current]) {
+  background-color: #05050966;
+}

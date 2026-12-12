@@ -6,6 +6,7 @@ import { getDailyPassage, isNewTestament, passageHref } from '../lib/bible.mjs'
 import { getBlogPage } from '../lib/blog'
 import { localizePost } from '../lib/blog-data.mjs'
 import { BlogDate } from './components/blog-content'
+import { PanelArt } from './components/panel-art'
 import { readArchive, workflowStatuses } from '../lib/prophecy-data.mjs'
 import { label, prophecyTypes } from '../lib/prophecy-archive.mjs'
 import { getChannelVideos, getPlaylist } from '../lib/youtube'
@@ -55,18 +56,18 @@ const hubText = {
 const channelPaths = { en: 'youtube-english', es: 'youtube-spanish' }
 const channelLabels = { en: 'English', es: 'Español' }
 
-async function latestVideo(language) {
+async function latestVideos(language) {
   const channel = youtubeChannels[language]
   const path = '/' + channelPaths[language]
   const playlist = await getPlaylist(channel.videos, channel.channelId)
-  const featured = playlist.videos[0]
-  if (featured) {
-    return { video: featured, href: path + '?' + new URLSearchParams({ v: featured.id }) + '#youtube-watch' }
+  if (playlist.videos.length) {
+    return playlist.videos.slice(0, 3).map(video => ({ video, href: path + '?' + new URLSearchParams({ v: video.id }) + '#youtube-watch' }))
   }
 
   const uploads = await getChannelVideos(channel.channelId)
-  const video = uploads.videos[0]
-  return { video, href: video ? 'https://www.youtube.com/watch?v=' + video.id : path }
+  return uploads.videos.length
+    ? uploads.videos.slice(0, 3).map(video => ({ video, href: 'https://www.youtube.com/watch?v=' + video.id }))
+    : [{ href: path }]
 }
 
 export async function generateMetadata() {
@@ -84,11 +85,14 @@ function Arrow() {
 function VerseCard({ verse, language }) {
   return <Link
     className={styles.verseCard}
+    data-frame="paper"
     data-gold-glow
     data-testament={isNewTestament(verse.book) ? 'new' : 'old'}
     href={passageHref(verse.book, verse.chapter, verse.verse, language)}
     lang={language}
   >
+    <PanelArt />
+    <span className={styles.verseStar} aria-hidden="true">✦</span>
     <span className={styles.verseLanguage}>{channelLabels[language]}</span>
     <blockquote>{verse.text}</blockquote>
     <span className={styles.verseReference}>
@@ -158,13 +162,13 @@ export default async function HomePage() {
   const { language, text } = await getLanguage()
   const copy = hubText[language]
   const verse = getDailyPassage()[language]
-  const [blog, archive, video] = await Promise.all([
+  const [blog, archive, videos] = await Promise.all([
     getBlogPage(1),
     readArchive(),
-    latestVideo(language),
+    latestVideos(language),
   ])
-  const post = blog.posts.map(post => localizePost(post, language)).find(Boolean)
-  const record = archive.records[0]
+  const posts = blog.posts.map(post => localizePost(post, language)).filter(Boolean).slice(0, 3)
+  const records = archive.records.slice(0, 3)
   const dateFormat = new Intl.DateTimeFormat(language === 'es' ? 'es-MX' : 'en-US', { dateStyle: 'medium', timeZone: 'UTC' })
   const links = [
     ['gospel', text.nav.gospel],
@@ -180,7 +184,7 @@ export default async function HomePage() {
     <header className={styles.hero} data-hub-hero>
       <div className={styles.heroMedia} aria-hidden="true">
         <video id="hub-intro" className={styles.heroVideo} muted playsInline preload="none" tabIndex={-1} data-hub-video>
-          <source src="/media/ministry-ocean-intro.mp4" type="video/mp4" />
+          <source src="/media/ministry-still-waters-intro.mp4" type="video/mp4" />
         </video>
       </div>
       <div className={styles.identity}>
@@ -222,9 +226,11 @@ export default async function HomePage() {
           </div>
         </div>
         <div id="hub-latest-track" className={styles.track} data-hub-track>
-          <VideoCard {...video} language={language} copy={copy} />
-          <BlogCard post={post} language={language} copy={copy} available={blog.ok} />
-          <ArchiveCard record={record} language={language} dateFormat={dateFormat} copy={copy} available={archive.ok} />
+          {[0, 1, 2].flatMap(index => [
+            videos[index] && <VideoCard key={'video-' + index} {...videos[index]} language={language} copy={copy} />,
+            (posts[index] || index === 0) && <BlogCard key={'blog-' + index} post={posts[index]} language={language} copy={copy} available={blog.ok} />,
+            (records[index] || index === 0) && <ArchiveCard key={'archive-' + index} record={records[index]} language={language} dateFormat={dateFormat} copy={copy} available={archive.ok} />,
+          ])}
         </div>
       </section>
     </div>

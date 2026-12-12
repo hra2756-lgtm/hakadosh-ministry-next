@@ -1,6 +1,7 @@
 import { getPageMetadata, getLanguage } from '../../lib/language'
 import './music.css'
 import { getMusicPlaylist } from '../../lib/youtube'
+import { PanelArt } from '../components/panel-art'
 
 export async function generateMetadata() {
   return getPageMetadata('music')
@@ -14,7 +15,8 @@ export default async function Page({searchParams}) {
   const selected=result.videos.find(video=>video.id===params?.v)||result.videos[0]
   return <section className="music-shell">
     <p className="content-eyebrow">Hakadosh Ministry · {es ? 'Música' : 'Music'}</p>
-    <div className="music-panel">
+    <div className="music-panel" data-frame="black">
+      <PanelArt />
       <header className="music-heading">
         <h1>{es ? 'Un momento de adoración' : 'A moment of worship'}</h1>
         <p>{es ? 'Haz una pausa y adora al Señor con esta selección de canciones.' : 'Take a moment to worship the Lord with this selection of songs.'}</p>

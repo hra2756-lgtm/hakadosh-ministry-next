@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="blue">
+      <stop stop-color="#50b4ff" stop-opacity=".6"/>
+      <stop offset=".4" stop-color="#206be4" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#1f3ca0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="white"/>
+      <stop offset=".12" stop-color="#90e9ff"/>
+      <stop offset=".28" stop-color="#4096ff" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#2370fb" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star">
+      <circle r="13" fill="url(#light)"/>
+      <path d="M-23 0L-1 -1L0 -9L1 -1L23 0L1 1L0 9L-1 1Z" fill="#d3f8ff"/>
+    </g>
+    <pattern id="dust" width="153" height="115" patternUnits="userSpaceOnUse">
+      <path d="M10 84h1M92 103h1M114 36h1M86 31h1M45 41h1M7 11h1M123 30h1M78 64h1M139 78h1M33 1h1M2 50h1M66 94h1" stroke="#94c9ff" stroke-linecap="round" stroke-width=".72"/>
+      <circle cx="34" cy="69" r="1.3" fill="#73c5ff"/><circle cx="114" cy="9" r="1" fill="#fff"/>
+    </pattern>
+    <g id="waves" fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray=".1 5">
+      <path d="M-20 279C220 139 405 467 670 165"/>
+      <path d="M-20 284C230 144 405 454 670 184"/>
+      <path d="M-20 291C240 149 405 441 670 203"/>
+      <path d="M-20 300C250 154 405 428 670 222"/>
+      <path d="M-20 311C260 159 405 415 670 241"/>
+      <path d="M-20 324C270 164 405 402 670 260"/>
+      <path d="M-20 339C280 169 405 389 670 279"/>
+      <path d="M-20 356C290 174 405 376 670 298"/>
+      <path d="M-20 375C300 179 405 363 670 317"/>
+    </g>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white"/></linearGradient>
+    <mask id="edge"><path d="M0 0H640V360H0Z" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#edge)">
+    <ellipse cx="552" cy="248" rx="266" ry="134" fill="url(#blue)"/>
+    <ellipse cx="349" cy="33" rx="232" ry="103" fill="url(#blue)"/>
+    <path d="M0 0H640V360H0Z" fill="url(#dust)" opacity=".7"/>
+    <use href="#waves" color="#7cd8ff" stroke-width="1.85" opacity=".66"/>
+    <use href="#waves" transform="translate(0 360) scale(1 -1)" color="#80bbff" stroke-width="1.5" opacity=".53"/>
+    <path fill="none" stroke="#87cdff" stroke-width=".8" opacity=".45"
+      d="M124 0L189 63L198 -8L263 26L189 63L311 127L263 26L358 54L311 127L447 105L358 54L344 -8M263 26L344 -8L405 11L358 54L492 40L447 105L530 155L492 40L405 11L447 105L542 -9L492 40L593 73L542 -9M654 14L593 73L530 155L655 121L593 73L585 188L530 155L559 246L585 188L662 241L559 246L608 302L662 241M585 188L655 121M585 188L608 302L640 327M608 302L490 327L559 246L441 273L490 327L527 367M490 327L379 350L441 273L350 235L379 350L294 288L350 235L208 209L294 288L156 302L208 209L24 258M294 288L264 370M208 209L311 127"/>
+    <path d="M189 63h.1M263 26h.1M405 11h.1M447 105h.1M492 40h.1M593 73h.1M530 155h.1M585 188h.1M608 302h.1M490 327h.1M441 273h.1M379 350h.1M350 235h.1M208 209h.1" stroke-linecap="round" stroke="#b4edff" stroke-width="3"/>
+    <use href="#star" x="358" y="54"/>
+    <use href="#star" x="559" y="246"/>
+    <use href="#star" x="294" y="288"/>
+    <circle cx="593" cy="73" r="8" fill="url(#light)"/>
+    <circle cx="490" cy="327" r="10" fill="url(#light)"/>
+  </g>
+</svg>

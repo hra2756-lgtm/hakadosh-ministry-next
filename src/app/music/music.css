@@ -1,21 +1,21 @@
 .music-shell{max-width:1160px;margin:0 auto;padding:28px 24px 80px;text-align:center;}
 .music-shell>.content-eyebrow{margin:0 0 30px;}
-.music-panel{padding:36px;background:linear-gradient(120deg,#c99a16 0%,#f4cc40 28%,#ffe477 46%,#e6b51f 70%,#d4a017 100%);border:2px solid #ffdf60;border-radius:22px;color:#181304;box-shadow:inset 0 1px 0 #fff2a6,0 0 28px #d4af3726;}
-.music-heading h1{font:400 clamp(2.2rem,5vw,4rem)/1.15 Georgia,serif;color:#251e10;margin:0 0 20px;}
-.music-heading p,.music-footer p{color:#3f331c;line-height:1.7;}
+.music-panel{padding:36px;border-radius:22px;}
+.music-heading h1{font:400 clamp(2.2rem,5vw,4rem)/1.15 Georgia,serif;color:#f5dc93;margin:0 0 20px;}
+.music-heading p,.music-footer p{color:#ded8c9;line-height:1.7;}
 .music-heading p{margin:0 0 30px;}
 .music-player{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:1px solid var(--ministry-border);border-radius:12px;background:#000;}
 .music-footer{margin-top:28px;}.music-footer p{margin:18px auto 0;max-width:650px;}
-.music-footer .music-credit,.music-policy{font-size:.85rem;}.music-policy a{color:#26374b;text-underline-offset:3px;}
-.music-playlist-button{display:flex;align-items:center;justify-content:center;min-height:52px;box-sizing:border-box;margin-top:28px;padding:16px 24px;background:#000;color:#fff;border:1px solid #000;border-radius:12px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;}
-.music-playlist-button:hover{background:#202020;color:#fff;}
-.music-panel a:focus-visible{outline:3px solid #192b42;outline-offset:4px;}
-@media(max-width:640px){.music-shell{padding:32px 14px 60px;}.music-panel{padding:24px 14px;}.music-player{border-radius:8px;}}
+.music-footer .music-credit,.music-policy{font-size:.85rem;}.music-policy a{color:#e6c76b;text-underline-offset:3px;}
+.music-playlist-button{display:flex;align-items:center;justify-content:center;min-height:52px;box-sizing:border-box;margin-top:28px;padding:16px 24px;background:#000;color:#fff;border:1px solid #b99a53;border-radius:12px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;}
+.music-playlist-button:hover{background:#241e11;border-color:#ffe4a0;color:#fff;}
+.music-panel a:focus-visible{outline:3px solid #ffe4a0;outline-offset:4px;}
+@media(max-width:640px){.music-shell{padding:32px 14px 60px;}.music-panel{padding:32px 21px;}.music-player{border-radius:8px;}}
 
 .music-listening{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:24px;text-align:left;scroll-margin-top:24px;}
 .music-queue{background:#080808;color:#f5eedc;border:1px solid #b9912c;border-radius:12px;padding:18px;max-height:560px;overflow:auto;scrollbar-color:#d4af37 #111;}
-.music-queue h2,.music-now h2{color:#251e10;font-size:1.2rem;line-height:1.5;margin:0 0 12px;}.music-now{margin-top:18px;}.music-now p{color:#3f331c;}.music-now a{color:#26374b;}
-.music-queue ol{padding:0;margin:0;list-style:none;}.music-queue li+li{margin-top:8px;}.music-queue a{display:block;padding:12px;border:1px solid transparent;border-radius:8px;text-decoration:none;color:#251e10;}.music-queue a:hover{background:#e8d38f;}.music-queue a[aria-current]{background:#192b42;color:#ffe7a0;}.music-song-title{display:block;font-weight:600;line-height:1.5;}.music-song-detail{display:block;margin-top:6px;font-size:.8rem;line-height:1.5;}.music-unavailable{padding:40px 20px;background:#f8edc6;border-radius:12px;}
+.music-queue h2,.music-now h2{color:#f5dc93;font-size:1.2rem;line-height:1.5;margin:0 0 12px;}.music-now{margin-top:18px;}.music-now p{color:#ded8c9;}.music-now a{color:#e6c76b;}
+.music-queue ol{padding:0;margin:0;list-style:none;}.music-queue li+li{margin-top:8px;}.music-queue a{display:block;padding:12px;border:1px solid transparent;border-radius:8px;text-decoration:none;}.music-song-title{display:block;font-weight:600;line-height:1.5;}.music-song-detail{display:block;margin-top:6px;font-size:.8rem;line-height:1.5;}.music-unavailable{padding:40px 20px;background:#15130d;color:#f5efdf;border-radius:12px;}
 @media(max-width:760px){.music-listening{grid-template-columns:1fr;}.music-queue{max-height:420px;}}
 
 .music-queue h2{color:#ffda55;font-weight:700;}

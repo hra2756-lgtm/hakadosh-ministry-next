@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-155 -100 310 139" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff8cf" stop-opacity=".95"/>
+      <stop offset=".12" stop-color="#ffdb78" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#eead47" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#a87a37"/>
+      <stop offset=".32" stop-color="#fff2a6"/>
+      <stop offset=".7" stop-color="#ddae59"/>
+      <stop offset="1" stop-color="#fff6cb"/>
+    </linearGradient>
+    <linearGradient id="page" x2=".2" y2="1">
+      <stop stop-color="#fff5c0" stop-opacity=".32"/>
+      <stop offset=".54" stop-color="#eab860" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#ffd37e" stop-opacity=".23"/>
+    </linearGradient>
+    <g id="half" stroke="url(#gold)" stroke-linejoin="round">
+      <path d="M0 19C-12 19 -6 12 -21 12L-112 12L-89 -21L-77 -21" stroke-width="2"/>
+      <path d="M0 13C-31 -6 -73 10 -104 6L-78 -28Q-25 -32 0 -11" fill="url(#page)"/>
+      <path d="M0 12Q-29 -10 -98 2L-72 -34Q-26 -41 0 -12" fill="url(#page)"/>
+      <path d="M0 10Q-34 -17 -90 -4L-65 -40Q-29 -47 0 -13Z" fill="url(#page)" stroke-width="1.6"/>
+      <path d="M0 9Q-29 -23 -79 -12L-57 -46Q-27 -51 0 -13" stroke-width=".85"/>
+      <path d="M-6 0Q-31 -22 -69 -19M-6 -4Q-27 -25 -65 -24M-6 -8Q-27 -29 -61 -29M-6 -12Q-26 -34 -57 -34" stroke-width=".75" opacity=".65"/>
+      <path d="M-1 -28L-17 -83M-4 -25L-36 -74M-14 -30L-61 -70M-25 -38L-67 -57M-7 -27L-31 -57" stroke-width=".7"/>
+      <path d="M-29 -59L-28 -56L-25 -55L-28 -54L-29 -51L-30 -54L-33 -55L-30 -56Z" fill="#fff2ac" stroke="none"/>
+    </g>
+  </defs>
+  <use href="#half"/>
+  <use href="#half" transform="scale(-1 1)"/>
+  <ellipse cy="-8" rx="46" ry="27" fill="url(#halo)"/>
+  <circle cy="-61" r="39" fill="url(#halo)"/>
+  <path d="M0 -96L3 -65L28 -61L3 -58L0 -14L-3 -58L-28 -61L-3 -65Z" fill="#ffefae"/>
+  <path d="M0 -83L1 -62L20 -61L1 -60L0 -28L-1 -60L-20 -61L-1 -62Z" fill="white"/>
+  <path d="M-12 -73L0 -61L12 -73L0 -61L12 -49L0 -61L-12 -49" stroke="#fff3ad"/>
+</svg>
