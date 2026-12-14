@@ -32,7 +32,14 @@ export function MinistryChat({ language }) {
           <textarea id="chat-message" name="message" rows={2} maxLength={2000} required placeholder={es ? 'Pregunta sobre la Biblia o el ministerio…' : 'Ask about Scripture or the ministry…'} />
           <div className="chat-actions"><button type="button" className="chat-clear">{es ? 'Borrar conversación' : 'Clear conversation'}</button><button type="submit" className="chat-send">{es ? 'Enviar' : 'Send'}</button></div>
         </form>
-        <footer className="chat-footer"><a href="mailto:hriver2756@hakadoshministry.com">{es ? 'Escribe al ministerio' : 'Email the ministry'}</a><span>{es ? 'No es un servicio de emergencia.' : 'Not an emergency service.'}</span></footer>
+        <footer className="chat-footer">
+          <div className="chat-guidance">
+            <span>{es ? 'Ora a Dios primero' : 'Pray to God first'}</span>
+            <a href="/gospel">{es ? 'Lee la Biblia' : 'Read the Bible'}</a>
+            <a href="mailto:hriver2756@hakadoshministry.com">{es ? 'Escríbenos' : 'Email us'}</a>
+          </div>
+          <span>{es ? 'No es un servicio de emergencia.' : 'Not an emergency service.'}</span>
+        </footer>
       </dialog>
       <script src="/ministry-chat.js" defer />
     </div>

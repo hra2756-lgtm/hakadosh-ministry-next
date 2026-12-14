@@ -1,4 +1,4 @@
-import {guidedReply, fitSources} from '../../../lib/assistant-guidance.mjs'
+import {courtesyReply, guidedReply, fitSources} from '../../../lib/assistant-guidance.mjs'
 import { readBoundedJson } from '../../../lib/read-bounded-json.mjs'
 import { assistantEnabled, validateChat, formatAnswer, uncertainAnswer } from '../../../lib/assistant-data.mjs'
 import { assistantKnowledge } from '../../../lib/assistant-knowledge'
@@ -25,6 +25,8 @@ export async function POST(request) {
     let chat
     try { chat = validateChat(await readBoundedJson(request, 24000)) }
     catch (error) { return reply({ error: 'invalid' }, error.message === 'body-timeout' ? 408 : error.message === 'body-size' ? 413 : 400) }
+    const courtesy = courtesyReply(chat.messages)
+    if (courtesy) return reply(courtesy)
     const respond = result => reply(guidedReply(result, chat.messages.at(-1).content, chat.language))
     const recentUserText = chat.messages.filter(m => m.role === 'user').slice(-2).map(m => m.content).join('\n')
     const sources = fitSources(chat.messages, await assistantKnowledge(recentUserText, chat.language))

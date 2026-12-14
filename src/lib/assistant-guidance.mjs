@@ -1,4 +1,4 @@
-import {legalContent, LEGAL_EMAIL} from './legal-content.mjs'
+import {legalContent} from './legal-content.mjs'
 import {terms, relevance} from './assistant-data.mjs'
 
 // Pull directly from the published bilingual notices. Never accept policy text from the client.
@@ -32,6 +32,24 @@ export function policySources(message, language) {
   })
 }
 
+// Only handle complete greetings and thanks here. Mixed requests and
+// follow-up questions still go through the full knowledge and safety checks.
+export function courtesyReply(messages) {
+  const text = messages.at(-1).content.toLowerCase().replace(/^¡+|[!.]+$/gu, '').trim()
+  const first = messages.length === 1
+  let answer
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)$/.test(text)) {
+    answer = first ? '👋 Welcome! What’s on your mind?' : 'Hi again! How can I help?'
+  } else if (/^(hola|buenos días|buenos dias|buenas tardes|buenas noches)$/.test(text)) {
+    answer = first ? '👋 ¡Hola! ¿En qué puedo ayudarte?' : '¡Hola de nuevo! ¿Qué tienes en mente?'
+  } else if (/^(thanks|thank you)( so much| very much)?$/.test(text)) {
+    answer = messages.at(-2)?.content === 'You’re welcome!' ? 'Of course!' : 'You’re welcome!'
+  } else if (/^(gracias|muchas gracias|mil gracias)$/.test(text)) {
+    answer = messages.at(-2)?.content === '¡Con gusto!' ? '¡De nada!' : '¡Con gusto!'
+  }
+  return answer ? {answer, quotations: [], sources: []} : null
+}
+
 export function guidedReply(result, message, language) {
   const es = language === 'es'
   const content = message + ' ' + result.answer
@@ -40,25 +58,12 @@ export function guidedReply(result, message, language) {
   const note = es
     ? '🕊️ Las revelaciones y reflexiones que comparte Hugo expresan su opinión e interpretación personal. No garantizan resultados.'
     : '🕊️ The revelations and insights Hugo shares reflect his personal opinion and interpretation. They do not guarantee future events.'
-  const closing = es
-    ? '🙏 Lleva primero tus inquietudes a Dios en oración, luego lee la Biblia y, si deseas conversar, escríbenos.'
-    : '🙏 Bring your questions to God in prayer first, then read the Bible. If you’d like to talk, reach out to us.'
-  // Remove only standalone, routine email invitations. Keep safety guidance,
-  // substantive policy information and direct answers to contact questions.
-  const paragraphs = result.answer.split(/\n+/)
-  const direct = /contact|email|e-mail|correo|escrib/i.test(message)
-  const body = paragraphs.filter(paragraph => {
-    if (direct || !paragraph.includes(LEGAL_EMAIL)) return true
-    if (/emergency|urgent|danger|crisis|safety|emergencia|peligro|seguridad|privacy|privacidad|rights|derechos/i.test(paragraph)) return true
-    return !/^(?:✉️?\s*|For (?:personal|more|a personal|further)|Para (?:una|más)|You can (?:email|contact)|Puedes (?:escribir|contactar))/iu.test(paragraph.trim())
-  }).join('\n\n')
-  const parts = [body || result.answer]
-  if (insight.test(content) && !attributed.test(result.answer)) parts.push(note)
-  parts.push(closing)
-  const email = 'mailto:' + LEGAL_EMAIL
-  const sources = result.sources.filter(source => source.url !== email)
-  sources.push({title: LEGAL_EMAIL, url: email})
-  return {...result, answer: parts.join('\n\n'), sources}
+  // Keep the standing invitation outside the transcript. Preserve specific
+  // handoffs and safety guidance in full, even when they mention email.
+  if (insight.test(content) && !attributed.test(result.answer)) {
+    return {...result, answer: result.answer + '\n\n' + note}
+  }
+  return result
 }
 
 // Respect both Worker limits without dropping a verse to make room for a policy.
