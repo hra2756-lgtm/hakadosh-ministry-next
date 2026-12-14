@@ -22,6 +22,17 @@ test('BSB and BES Scripture cards use actual text and localized Bible links', ()
     assert.ok(result.sources[0].url.includes(`lang=${language}`))
   }
 })
+test('feeling forgotten by God finds both lament and trust in Psalm 13, with explicit passages first', () => {
+  for (const [lang, question, explicit] of [
+    ['en', 'I feel like God has forgotten me.', 'Explain John 3:16'],
+    ['es', 'Siento que Dios se ha olvidado de mí.', 'Explícame Juan 3:16'],
+  ]) {
+    const sources = bibleSources(question, lang)
+    assert.deepEqual(sources.map(s => s.id), [1, 2, 5, 6].map(n => 'bible-psa-13-' + n))
+    assert.ok(sources.every(s => s.url.includes('lang=' + lang) && s.text.length))
+    assert.equal(bibleSources(question + ' ' + explicit, lang)[0].id, 'bible-jhn-3-16')
+  }
+})
 test('rejects invented sources, unsupported Bible references, HTML and model URLs', () => {
   const sources = ministrySources('en')
   for (const answer of ['Read John 3:16', '<img src=x onerror=alert(1)>', 'https://evil.example']) {

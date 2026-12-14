@@ -32,6 +32,7 @@ export function relevantExcerpt(text, words) {
 }
 
 const themes = [
+  [/\b(?:god (?:has |have you )?forgot(?:ten)? me|forgotten by god|dios (?:se (?:ha olvidado|olvido) de mi|me (?:ha olvidado|olvido)))\b/, 'PSA 13:1-2,5-6'],
   [/miracle|milagro|signs|wonders|dones|gifts|prodigio/, 'JHN 14:12; 1CO 12:7,11; 1CO 13:1-3'],
   [/glory|gloria/, 'ISA 42:8; 1PE 4:10-11'],
   [/\b(faith|fe|believ\w*|creer)\b/, 'HEB 11:1; ROM 10:17'],
