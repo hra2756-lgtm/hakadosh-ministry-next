@@ -114,3 +114,11 @@ export function filterArchive(records, filters) {
       (!filters.from || r.sharedAt >= filters.from) && (!filters.to || r.sharedAt <= filters.to) && terms.every(term => haystack.includes(term))
   }).sort((a, b) => (filters.sort === 'oldest' ? 1 : -1) * a.sharedAt.localeCompare(b.sharedAt) || a.id.localeCompare(b.id))
 }
+
+export const sourceKinds = {
+  article: ['Article', 'Artículo'],
+  video: ['Video', 'Video'],
+  website: ['Website', 'Sitio web'],
+  document: ['Document', 'Documento'],
+  other: ['Other', 'Otro'],
+}

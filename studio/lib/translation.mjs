@@ -25,7 +25,7 @@ export function translationPlan(doc, from, to) {
   }
   const sources=(items,path)=>(items||[]).forEach(item=>{
     if(!item._key) return
-    for(const field of ['title','context']) add(item[field],[...path,{_key:item._key},field])
+    add(item.context,[...path,{_key:item._key},'context'])
   })
   if(doc?._type==='post') {
     for(const field of ['title','excerpt','body']) add(doc[field],[field])
@@ -37,7 +37,15 @@ export function translationPlan(doc, from, to) {
     const targetPath=[to==='en'?'topics':'topicsEs']
     if(Array.isArray(sourceTags)&&sourceTags.length) {
       const slots=[],group=[]
-      sourceTags.forEach((tag,i)=>{if(typeof tag!=='string'||!tag.trim())return;const id=String(index++);slots.push({id,path:[i]});group.push({id,text:tag.replace(/^#+/,'')})})
+      sourceTags.forEach((tag,i)=>{
+        if(typeof tag!=='string')return
+        const source=tag.trim()
+        const text=source.replace(/^#+/,'').trim()
+        if(!text)return
+        const id=String(index++)
+        slots.push({id,path:[i],tagPrefix:source.startsWith('#')?'#':''})
+        group.push({id,text})
+      })
       if(group.length){groups.push(group);fields.push({targetPath,template:[...sourceTags],slots,previous:doc[targetPath[0]]})}
     }
     sources(doc.originalSources,['originalSources']); sources(doc.evidence,['evidence'])
@@ -56,8 +64,14 @@ export function translatedFields(plan, translations) {
   return plan.fields.map(field=>{
     let value=structuredClone(field.template)
     for(const slot of field.slots) {
-      if(!slot.path.length) value=translations[slot.id]
-      else {let parent=value; for(const part of slot.path.slice(0,-1))parent=parent[part];parent[slot.path.at(-1)]=translations[slot.id]}
+      let translated=translations[slot.id]
+      if(slot.tagPrefix!==undefined) {
+        const text=translated.trim().replace(/^#+/,'').trim()
+        if(!text)throw new Error('Incomplete translation. Nothing was changed.')
+        translated=slot.tagPrefix+text
+      }
+      if(!slot.path.length) value=translated
+      else {let parent=value; for(const part of slot.path.slice(0,-1))parent=parent[part];parent[slot.path.at(-1)]=translated}
     }
     return {path:field.targetPath||[...field.path,plan.to],value}
   })

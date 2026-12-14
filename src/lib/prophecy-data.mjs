@@ -1,13 +1,14 @@
 import {prophecyBlocks,blocksText} from './prophecy-richtext.mjs'
 import {blogConfig, fetchBlog, safeHttpsUrl, validSlug} from './blog-data.mjs'
-import {cleanTag, tagKey, prophecyTypes, statuses} from './prophecy-archive.mjs'
+import {sourceKinds, cleanTag, tagKey, prophecyTypes, statuses} from './prophecy-archive.mjs'
 
 export const workflowStatuses={open:['Open','Abierta'],followUp:['Follow Up','Seguimiento'],inReview:['In Motion','En movimiento'],closed:['Closed','Cerrada']}
 const pair=v=>[v?.en||v?.es||'',v?.es||v?.en||'']
 const sources=items=>(Array.isArray(items)?items:[]).flatMap(s=>{
   const shared=safeHttpsUrl(s.url), en=safeHttpsUrl(s.links?.en), es=safeHttpsUrl(s.links?.es)
   const url=en||shared||es
-  return url?[{url,links:{en:en||shared||es,es:es||shared||en},title:pair(s.title),context:pair(s.context),publisher:s.publisher||'',publishedAt:s.publishedAt||'',kind:s.kind||'other'}]:[]
+  const kind=Object.hasOwn(sourceKinds,s.kind)?s.kind:'other'
+  return url?[{url,links:{en:en||shared||es,es:es||shared||en},title:sourceKinds[kind],context:pair(s.context),publisher:s.publisher||'',publishedAt:s.publishedAt||'',kind}]:[]
 })
 export const archiveQuery = '*[_type == "prophecy" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] | order(sharedAt desc){_id,_createdAt,"slug":slug.current,title,message,messageRich,sharedAt,receivedAt,reviewedAt,topics,topicsEs,topic,type,workflow,fulfillment,status,result,originalSources,followUps,evidence,"linkedIds":linkedEntries[]._ref,"relatedPosts":relatedPosts[]->{_id,_type,"slug":slug.current,title,publishedAt,"hasBody":coalesce(count(body.en),0)+coalesce(count(body.es),0)}}'
 
