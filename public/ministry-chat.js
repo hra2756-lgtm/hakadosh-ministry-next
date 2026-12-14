@@ -5,17 +5,105 @@
   const dialog = root.querySelector('dialog'), launch = root.querySelector('.chat-launch')
   const form = root.querySelector('form'), input = root.querySelector('textarea'), send = root.querySelector('.chat-send')
   const log = root.querySelector('.chat-messages'), status = root.querySelector('.chat-status'), scroll = root.querySelector('.chat-scroll')
-  let messages = [], pending = false, controller
-  launch.addEventListener('click', () => { dialog.showModal(); input.focus() })
+  const historyKey = 'hakadosh.chat.v1'
+  const idleMs = 30 * 60 * 1000
+  const maxTurns = 25
+  let turns = [], pending = false, controller, timer, expiresAt = 0
+  const moveDown = () => { scroll.scrollTop = scroll.scrollHeight }
+  launch.addEventListener('click', () => {
+    expireIfIdle()
+    if (turns.length && !log.children.length) {
+      for (const turn of turns) {
+        bubble('user', turn.question)
+        showReply(turn)
+      }
+    }
+    dialog.showModal()
+    input.focus()
+    if (log.children.length) moveDown()
+    if (turns.length) touch()
+  })
   root.querySelector('.chat-close').addEventListener('click', () => dialog.close())
   dialog.addEventListener('close', () => launch.focus())
-  const moveDown = () => { scroll.scrollTop = scroll.scrollHeight }
-  function clear() {
+  function resetPage() {
+    clearTimeout(timer)
+    expiresAt = 0
     controller?.abort(); controller = null; pending = false
-    messages = []; log.replaceChildren(); status.textContent = ''; input.value = ''; send.disabled = false; input.focus()
+    turns = []; log.replaceChildren(); status.textContent = ''; input.value = ''; send.disabled = false
   }
-  root.querySelector('.chat-clear').addEventListener('click', clear)
-  window.addEventListener('pagehide', clear)
+  function forgetStored() {
+    try { sessionStorage.removeItem(historyKey) } catch { /* Storage can be disabled. */ }
+  }
+  function clear() {
+    resetPage()
+    forgetStored()
+  }
+  function expireIfIdle() {
+    if (expiresAt && Date.now() >= expiresAt) clear()
+  }
+  function armTimer() {
+    clearTimeout(timer)
+    timer = setTimeout(expireIfIdle, Math.max(0, expiresAt - Date.now()))
+  }
+  function touch(persist = true) {
+    expiresAt = Date.now() + idleMs
+    armTimer()
+    if (persist) save()
+  }
+  function save() {
+    if (!turns.length) return
+    try { sessionStorage.setItem(historyKey, JSON.stringify({expiresAt, turns})) }
+    catch { forgetStored() } // Keep the current page usable even if storage is full.
+  }
+  // Treat browser data as untrusted. Roles are assigned here, never read from storage.
+  const validText = (text, max) => typeof text === 'string' && text.length <= max && !!text.trim()
+  const validLink = source => validText(source?.title, 220) && validText(source.url, 2048)
+  function validTurn(turn) {
+    return validText(turn?.question, 2000) && validText(turn.answer, 3000) &&
+      Array.isArray(turn.sources) && turn.sources.length <= 5 && turn.sources.every(validLink) &&
+      Array.isArray(turn.quotations) && turn.quotations.length <= 2 &&
+      turn.quotations.every(q => validLink(q) && validText(q.text, 1800))
+  }
+  function restore() {
+    try {
+      const raw = sessionStorage.getItem(historyKey)
+      if (!raw) return
+      if (raw.length > 1000000) return forgetStored()
+      const saved = JSON.parse(raw)
+      const now = Date.now()
+      if (!Number.isSafeInteger(saved.expiresAt) || saved.expiresAt <= now || saved.expiresAt > now + idleMs ||
+          !Array.isArray(saved.turns) || saved.turns.length > maxTurns || !saved.turns.every(validTurn)) return forgetStored()
+      turns = saved.turns
+      expiresAt = saved.expiresAt
+      armTimer() // Navigation alone never extends the conversation.
+    } catch { forgetStored() }
+  }
+  function requestBody(text) {
+    const messages = turns.slice(-3).flatMap(turn => [
+      {role: 'user', content: turn.question},
+      {role: 'assistant', content: turn.answer.slice(0, 2000)},
+    ])
+    messages.push({role: 'user', content: text})
+    const encode = () => JSON.stringify({messages, language: es ? 'es' : 'en'})
+    // Drop whole pairs if multibyte text would exceed the request limit.
+    while (messages.length > 1 && new TextEncoder().encode(encode()).length > 24000) messages.splice(0, 2)
+    return encode()
+  }
+  root.querySelector('.chat-clear').addEventListener('click', () => { clear(); input.focus() })
+  window.addEventListener('pagehide', () => {
+    expireIfIdle()
+    save()
+    resetPage()
+    if (dialog.open) dialog.close()
+  })
+  window.addEventListener('pageshow', event => { if (event.persisted) restore() })
+  document.addEventListener('visibilitychange', expireIfIdle)
+  window.addEventListener('focus', expireIfIdle)
+  input.addEventListener('input', () => {
+    expireIfIdle()
+    touch(false) // No storage writes per keystroke. Never save the draft.
+  })
+  restore()
   function element(tag, text, className) {
     const node = document.createElement(tag); node.textContent = text
     if (className) node.className = className
@@ -38,34 +126,43 @@
     const article = element('article', '', `chat-bubble chat-${role}`)
     article.append(element('p', role === 'user' ? (es ? 'Tú' : 'You') : (es ? 'Asistente IA' : 'AI assistant'), 'chat-role'), element('p', text, 'chat-answer'))
     log.append(article)
-    while (log.children.length > 20) log.firstElementChild.remove()
+    while (log.children.length > maxTurns * 2) log.firstElementChild.remove()
     return article
+  }
+  function showReply(turn) {
+    const article = bubble('assistant', turn.answer)
+    for (const source of turn.quotations) {
+      const quote = element('blockquote', '')
+      quote.append(element('p', source.text), link(source)); article.append(quote)
+    }
+    if (turn.sources.length) {
+      const links = element('div', '', 'chat-sources'); links.setAttribute('aria-label', es ? 'Fuentes' : 'Sources')
+      for (const source of turn.sources) links.append(link(source))
+      article.append(links)
+    }
   }
   form.addEventListener('submit', async event => {
     event.preventDefault()
+    expireIfIdle()
     const text = input.value.trim()
     if (pending || !text || text.length > 2000) return
+    touch()
     pending = true; send.disabled = true; input.value = ''
     bubble('user', text); status.textContent = es ? 'Buscando en los recursos del ministerio…' : 'Looking through ministry resources…'; moveDown()
     const abort = new AbortController(); controller = abort
-    const next = [...messages.slice(-6), { role: 'user', content: text }]
     try {
       const response = await fetch('/api/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, language: es ? 'es' : 'en' }), signal: abort.signal, cache: 'no-store' })
+        body: requestBody(text), signal: abort.signal, cache: 'no-store' })
       const data = await response.json()
       if (!response.ok) throw Error(['usage_limit', 'rate_limit', 'busy'].includes(data.error) ? data.error : 'unavailable')
+      expireIfIdle()
       if (abort.signal.aborted) return
-      const article = bubble('assistant', data.answer)
-      for (const source of data.quotations || []) {
-        const quote = element('blockquote', '')
-        quote.append(element('p', source.text), link(source)); article.append(quote)
-      }
-      if (data.sources?.length) {
-        const links = element('div', '', 'chat-sources'); links.setAttribute('aria-label', es ? 'Fuentes' : 'Sources')
-        for (const source of data.sources) links.append(link(source))
-        article.append(links)
-      }
-      messages = [...next, { role: 'assistant', content: data.answer.slice(0, 2000) }].slice(-6)
+      const turn = {question:text, answer:data.answer, sources:data.sources || [], quotations:data.quotations || []}
+      if (!validTurn(turn)) throw Error('unavailable')
+      showReply(turn)
+      turns.push(turn)
+      if (turns.length > maxTurns) turns.shift()
+      touch()
       status.textContent = ''
     } catch (error) {
       if (abort.signal.aborted) return
