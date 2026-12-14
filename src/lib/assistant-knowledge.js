@@ -1,4 +1,5 @@
 import 'server-only'
+import {policySources} from './assistant-guidance.mjs'
 import { fetchBlog, blogConfig } from './blog-data.mjs'
 import { getChannelVideos } from './youtube'
 import { youtubeChannels } from './youtube-channels.mjs'
@@ -20,5 +21,6 @@ export async function assistantKnowledge(message, language) {
   const scriptureContext = [message, ...blogSources.map(s => s.text)].join('\n')
   const scripture = bibleSources(message,language)
   const bible = scripture.length ? scripture : bibleSources(scriptureContext,language)
-  return [...sources.slice(0,16-bible.length), ...bible]
+  const policies = policySources(message, language)
+  return [...sources.slice(0,16-bible.length), ...bible, ...policies]
 }

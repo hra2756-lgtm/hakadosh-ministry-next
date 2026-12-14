@@ -60,3 +60,29 @@ test('unverifiable responses fall back to honest localized text without fabricat
     assert.equal(result.sources[0].url, 'mailto:hriver2756@hakadoshministry.com')
   }
 })
+
+import {guidedReply, policySources, fitSources} from '../src/lib/assistant-guidance.mjs'
+test('public policies supply actual bilingual text and fixed internal links',()=>{
+ for (const [language,q,slug,pattern] of [
+   ['en','How long do you keep prayer requests?', 'privacy', /12 months/],
+   ['es','¿Cuánto tiempo guardan mis peticiones de oración?', 'privacy', /12 meses/],
+   ['en','Do you save my chats?', 'privacy', /chat transcripts/],
+   ['en','Can I reuse your content?', 'disclaimer', /Copyright and permissions/],
+   ['en','Can I get a refund?', 'terms', /checkout/],
+ ]) {
+   const sources=policySources(q,language)
+   assert.match(sources.find(s=>s.url==='/legal/'+slug).text,pattern)
+   assert.ok(sources.every(s=>s.text.length<=1800))
+ }
+})
+test('guidance follows the answer, distinguishes Hugo from Scripture and keeps one contact link',()=>{
+ const base={answer:'Seek immediate human help.', sources:[], quotations:[]}
+ const reply=guidedReply(base,'What was Hugo’s vision?', 'en')
+ assert.match(reply.answer,/^Seek immediate human help.*personal opinion.*prayer.*Bible.*reach out/s)
+ assert.equal(reply.sources.length,1)
+ assert.doesNotMatch(guidedReply(base,'Read Revelation 1', 'en').answer,/personal opinion/)
+ assert.match(guidedReply(base,'Su profecía','es').answer,/opinión.*oración.*Biblia.*escríbenos/s)
+ const sources=fitSources([], [...Array.from({length:16},(_,i)=>({kind:i<6?'bible':'blog',id:'item-'+i,text:'a'.repeat(1600)})),...policySources('refund','en')])
+ assert.equal(sources.filter(s=>s.kind==='bible').length,6)
+ assert.ok(sources.length<=16 && JSON.stringify({messages:[],sources}).length<=22000)
+})
