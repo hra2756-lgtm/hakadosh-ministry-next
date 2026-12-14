@@ -60,9 +60,105 @@
 .chat-clear { border: none; background: none; color: #625b4b; font: inherit; font-size: .875rem; cursor: pointer; padding: 8px 0; }
 .chat-send { border: 1px solid #d5b745; border-radius: 22px; background: #e6cf75; color: #111a28; padding: 10px 24px; font: 600 1rem Arial, sans-serif; cursor: pointer; }
 .chat-send:disabled { opacity: .6; cursor: wait; }
-.chat-footer { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; padding: 0 18px 14px; font-size: .875rem; color: #625b4b; }
-.chat-guidance { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; width: 100%; }
-.chat-footer a { color: #704f12; text-decoration: underline; text-underline-offset: 3px; }
+.chat-footer { padding: 0 16px 10px; text-align: center; font-size: .875rem; color: #534c3a; }
+.chat-guidance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 12px;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at top, #273750, #101c30 78%) padding-box,
+    linear-gradient(125deg, #a78133, #ffe69b 35%, #99782f 68%, #f9d678) border-box;
+  box-shadow: inset 0 0 0 3px #101a2b, inset 0 0 0 4px #d8b75f52, 0 3px 9px #543c111c;
+}
+.chat-prayer {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  color: #ffe39a;
+  font: 600 1.25rem/1.2 Georgia, serif;
+  text-shadow: 0 0 14px #eac16142;
+}
+.chat-prayer::before, .chat-prayer::after {
+  content: '';
+  flex: 1 1 0;
+  max-width: 78px;
+  height: 12px;
+  background: linear-gradient(90deg, transparent, #e4bd62) left center / calc(100% - 6px) 1px no-repeat,
+              radial-gradient(ellipse, #ffdf90 18%, transparent 65%) right center / 12px 12px no-repeat;
+  clip-path: polygon(0 44%, calc(100% - 10px) 44%, calc(100% - 6px) 0, calc(100% - 4px) 35%, 100% 50%, calc(100% - 4px) 65%, calc(100% - 6px) 100%, calc(100% - 10px) 56%, 0 56%);
+}
+.chat-prayer::after { transform: scaleX(-1); }
+.chat-guidance a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid #b69a57;
+  border-radius: 10px;
+  background: #ffffff09;
+  color: #fff6db;
+  font-weight: 600;
+  text-decoration: none;
+}
+.chat-guidance svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: #f7d579;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chat-guidance a:is(:hover, :focus-visible) {
+  background: #f3d78920;
+  border-color: #ffe39a;
+  box-shadow: 0 0 10px #edc55e4a;
+}
+@media (max-width: 370px) {
+  .chat-footer { padding-inline: 8px; }
+  .chat-guidance { gap: 6px; padding-inline: 8px; }
+  .chat-guidance a { gap: 4px; font-size: .8125rem; }
+  .chat-guidance svg { width: 16px; height: 16px; }
+}
+@media (max-height: 650px) {
+  .chat-dialog .chat-heading, .chat-form { padding-block: 7px; }
+  .chat-footer { padding-bottom: 4px; }
+  .chat-guidance { gap: 5px; padding-block: 6px; margin-bottom: 3px; }
+  .chat-prayer { font-size: 1.05rem; }
+  .chat-guidance a { min-height: 40px; }
+}
+/* Keep space for the response when a phone is turned sideways. */
+@media (max-height: 500px) {
+  .chat-dialog[open] { inset: auto 8px 8px auto; width: min(680px, 100vw - 16px); height: calc(100dvh - 16px); }
+  .chat-scroll { min-height: 100px; padding-block: 8px; }
+  .chat-form { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .chat-form label { margin: 0; }
+  .chat-form textarea { min-width: 0; padding: 6px 10px; }
+  .chat-actions { grid-area: 1 / 2 / 3 / 3; flex-direction: column-reverse; gap: 0; margin: 0; }
+  .chat-send { padding-block: 7px; }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  .chat-dialog .chat-heading { padding-block: 3px; }
+  .chat-heading img { width: 32px; height: 32px; }
+  .chat-heading > div { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .chat-heading h2 { font-size: 1.125rem; }
+  .chat-heading p { margin: 0; font-size: .8125rem; }
+  .chat-form label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .chat-form textarea { height: 50px; padding-block: 2px; }
+  .chat-actions { grid-area: auto; flex-direction: row; gap: 12px; }
+  .chat-send { padding-inline: 15px; }
+  .chat-guidance { grid-template-columns: 1.3fr 1fr 1fr; }
+  .chat-prayer { grid-column: auto; gap: 4px; font-size: 1rem; }
+}
 .ministry-chat :focus-visible { outline: 2px solid #edcf66; outline-offset: 3px; }
 @media (max-width: 520px) { .chat-dialog { inset: auto 8px 8px; width: calc(100vw - 16px); height: min(800px, calc(100dvh - 16px)); border-radius: 18px; } .chat-launch { right: 14px; bottom: 14px; } .chat-heading { padding: 14px; } }
 

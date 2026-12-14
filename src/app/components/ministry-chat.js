@@ -34,9 +34,20 @@ export function MinistryChat({ language }) {
         </form>
         <footer className="chat-footer">
           <div className="chat-guidance">
-            <span>{es ? 'Ora a Dios primero' : 'Pray to God first'}</span>
-            <a href="/gospel">{es ? 'Lee la Biblia' : 'Read the Bible'}</a>
-            <a href="mailto:hriver2756@hakadoshministry.com">{es ? 'Escríbenos' : 'Email us'}</a>
+            <span className="chat-prayer">{es ? 'Ora a Dios primero' : 'Pray to God first'}</span>
+            <a href="/gospel">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14M7 8v6m-2-4h4" />
+              </svg>
+              {es ? 'Lee la Biblia' : 'Read the Bible'}
+            </a>
+            <a href="mailto:hriver2756@hakadoshministry.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4.5" width="20" height="15" rx="3" />
+                <path d="m3 6 8 6.2a1.6 1.6 0 0 0 2 0L21 6" />
+              </svg>
+              {es ? 'Escríbenos' : 'Email us'}
+            </a>
           </div>
           <span>{es ? 'No es un servicio de emergencia.' : 'Not an emergency service.'}</span>
         </footer>
