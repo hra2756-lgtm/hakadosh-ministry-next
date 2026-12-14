@@ -1,3 +1,4 @@
+import {guidedReply, fitSources} from '../../../lib/assistant-guidance.mjs'
 import { readBoundedJson } from '../../../lib/read-bounded-json.mjs'
 import { assistantEnabled, validateChat, formatAnswer, uncertainAnswer } from '../../../lib/assistant-data.mjs'
 import { assistantKnowledge } from '../../../lib/assistant-knowledge'
@@ -24,8 +25,9 @@ export async function POST(request) {
     let chat
     try { chat = validateChat(await readBoundedJson(request, 24000)) }
     catch (error) { return reply({ error: 'invalid' }, error.message === 'body-timeout' ? 408 : error.message === 'body-size' ? 413 : 400) }
+    const respond = result => reply(guidedReply(result, chat.messages.at(-1).content, chat.language))
     const recentUserText = chat.messages.filter(m => m.role === 'user').slice(-2).map(m => m.content).join('\n')
-    const sources = await assistantKnowledge(recentUserText, chat.language)
+    const sources = fitSources(chat.messages, await assistantKnowledge(recentUserText, chat.language))
     // Fixed server destination; credentials and source selection never reach the browser.
     const response = await fetch(connection.url, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...connection.headers },
@@ -35,15 +37,15 @@ export async function POST(request) {
     if (!response.ok) {
       const failure = await response.json().catch(() => ({}))
       console.warn('[assistant] upstream unavailable', response.status, ['validation', 'budget', 'provider', 'answer'].includes(failure.stage) ? failure.stage : 'connection', ['invalid_json', 'missing_text', 'missing_answer', 'long_answer', 'unsafe_answer', 'invalid_sources'].includes(failure.reason) ? failure.reason : '')
-      if (failure.stage === 'answer' && ['invalid_json', 'missing_text', 'missing_answer', 'long_answer', 'unsafe_answer', 'invalid_sources'].includes(failure.reason)) return reply(uncertainAnswer(chat.language))
+      if (failure.stage === 'answer' && ['invalid_json', 'missing_text', 'missing_answer', 'long_answer', 'unsafe_answer', 'invalid_sources'].includes(failure.reason)) return respond(uncertainAnswer(chat.language))
       const limit = response.status === 429 && ['usage_limit', 'rate_limit', 'busy'].includes(failure.error) ? failure.error : null
       return reply({ error: limit || 'unavailable' }, limit ? 429 : 503)
     }
     const data = await response.json()
-    try { return reply(formatAnswer(data, sources)) }
+    try { return respond(formatAnswer(data, sources)) }
     catch {
       console.warn('[assistant] answer could not be verified')
-      return reply(uncertainAnswer(chat.language))
+      return respond(uncertainAnswer(chat.language))
     }
   } catch (error) {
     console.warn('[assistant] request failed', ['TimeoutError', 'AbortError'].includes(error?.name) ? error.name : 'validation-or-connection')

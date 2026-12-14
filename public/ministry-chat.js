@@ -25,7 +25,7 @@
     const node = element('a', source.title)
     try {
       const url = new URL(source.url, location.origin)
-      const internal = url.origin === location.origin && /^\/(?:$|gospel(?:\/open)?(?:\?|$)|blog(?:\/|$)|contact(?:\?|$))/.test(url.pathname + url.search)
+      const internal = url.origin === location.origin && /^\/(?:$|gospel(?:\/open)?(?:\?|$)|legal\/(?:privacy|terms|disclaimer)$|blog(?:\/|$)|contact(?:\?|$))/.test(url.pathname + url.search)
       const external = url.protocol === 'https:' && ['www.youtube.com', 'www.instagram.com', 'x.com'].includes(url.hostname)
       const email = url.href === 'mailto:hriver2756@hakadoshministry.com'
       if (!internal && !external && !email) return element('span', source.title)
