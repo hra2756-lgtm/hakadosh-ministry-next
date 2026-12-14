@@ -1,7 +1,26 @@
 .music-shell{max-width:1160px;margin:0 auto;padding:28px 24px 80px;text-align:center;}
 .music-shell>.content-eyebrow{margin:0 0 30px;}
 .music-panel{padding:36px;border-radius:22px;}
+.music-heading{position:relative;}
+.music-heading::after,.music-heading h1::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  right:1%;
+  transform:translateY(-50%);
+  width:min(13%,140px);
+  aspect-ratio:1;
+  background:url(/media/worship-note.svg) center/contain no-repeat;
+  pointer-events:none;
+}
+@media(width > 820px){.music-heading h1::after{display:none;}}
+@media(max-width:820px){
+  .music-heading h1{position:relative;padding-right:clamp(56px,12vw,88px);text-wrap:balance;}
+  .music-heading h1::after{right:0;width:clamp(56px,12vw,88px);}
+  .music-heading::after{display:none;}
+}
 .music-heading h1{font:400 clamp(2.2rem,5vw,4rem)/1.15 Georgia,serif;color:#f5dc93;margin:0 0 20px;}
+@media(max-width:420px){.music-heading h1{font-size:8vw;}}
 .music-heading p,.music-footer p{color:#ded8c9;line-height:1.7;}
 .music-heading p{margin:0 0 30px;}
 .music-player{display:block;width:100%;aspect-ratio:16/9;min-height:220px;border:1px solid var(--ministry-border);border-radius:12px;background:#000;}

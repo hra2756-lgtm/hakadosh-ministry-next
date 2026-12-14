@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 208" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".86" y2="1">
+      <stop stop-color="#ae671a"/>
+      <stop offset=".24" stop-color="#ffde70"/>
+      <stop offset=".38" stop-color="#fff6bd"/>
+      <stop offset=".56" stop-color="#f1bd48"/>
+      <stop offset=".78" stop-color="#c5821c"/>
+      <stop offset="1" stop-color="#fff0a0"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#ffcf57"/>
+      <stop offset=".35" stop-color="#fffee0"/>
+      <stop offset=".68" stop-color="#f7b944"/>
+      <stop offset="1" stop-color="#fff6ba"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fffde1"/>
+      <stop offset=".22" stop-color="#ffe481" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffb537" stop-opacity="0"/>
+    </radialGradient>
+    <path id="shape" d="M160 21C141 21 79 21 64 25Q46 28 42 46C35 76 35 132 42 162Q46 180 64 183C95 189 225 189 256 183Q274 180 278 162C285 132 285 76 278 46Q274 28 256 25C241 21 179 21 160 21Z"/>
+    <g id="spark">
+      <circle r="28" fill="url(#shine)"/>
+      <path d="M0-21 2-2 20 0 2 2 0 21-2 2-20 0-2-2Z" fill="#fffde5"/>
+    </g>
+  </defs>
+  <ellipse cx="160" cy="175" rx="155" ry="33" fill="url(#shine)" opacity=".6"/>
+  <use href="#shape" y="5" fill="#8d430c" stroke="#efb642" stroke-width="2"/>
+  <use href="#shape" fill="url(#gold)" stroke="url(#edge)" stroke-width="3"/>
+  <use href="#shape" transform="translate(8 5.2) scale(.95)" stroke="#914609" opacity=".55"/>
+  <path d="M135 65 202 104 135 143Z" fill="#850817" stroke="#fff0a2" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M136 141V67L199 104" stroke="#983f0b" stroke-width="3"/>
+  <use href="#spark" x="75" y="24"/>
+  <use href="#spark" transform="translate(253 183) scale(.8)"/>
+  <use href="#spark" transform="translate(293 56) scale(.42)"/>
+  <use href="#spark" transform="translate(24 144) scale(.35)"/>
+</svg>

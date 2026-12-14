@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".9" y2=".8">
+      <stop stop-color="#a87a37"/>
+      <stop offset=".28" stop-color="#fff2a6"/>
+      <stop offset=".49" stop-color="#d8a348"/>
+      <stop offset=".7" stop-color="#fff6cb"/>
+      <stop offset="1" stop-color="#b7812e"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffffe9"/>
+      <stop offset=".18" stop-color="#ffdf80" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#eead47" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spark">
+      <circle r="24" fill="url(#light)"/>
+      <path d="M0-17 1.5-1.5 15 0 1.5 1.5 0 17-1.5 1.5-15 0-1.5-1.5Z" fill="#fffbdc"/>
+    </g>
+  </defs>
+  <ellipse cx="65" cy="126" rx="59" ry="7" fill="url(#light)" opacity=".55"/>
+  <path d="M15 105Q38 66 89 83T137 58M12 99Q38 60 89 77T136 51M20 112Q38 72 89 89T139 65" stroke="url(#gold)" opacity=".45"/>
+  <path d="M76 13C83 40 142 43 97 91C121 51 89 56 78 43L69 104C65 131 15 131 25 108C30 96 52 88 63 95Z" fill="url(#gold)" stroke="#ffe596" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M80 29C88 41 116 44 110 66M31 111Q41 98 58 99" stroke="#fff9d9" stroke-width="2" stroke-linecap="round"/>
+  <use href="#spark" transform="translate(76 18)"/>
+  <use href="#spark" transform="translate(36 104) scale(.68)"/>
+  <use href="#spark" transform="translate(47 49) scale(.42)"/>
+  <use href="#spark" transform="translate(114 95) scale(.4)"/>
+</svg>

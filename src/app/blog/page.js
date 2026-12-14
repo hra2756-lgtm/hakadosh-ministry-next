@@ -37,9 +37,11 @@ export default async function Page({searchParams}) {
  const href=n=>'/blog?'+new URLSearchParams({...filters,page:String(n)})
  return <section className="blog-shell">
   <p className="content-eyebrow blog-page-label">Hakadosh Ministry · Blog</p>
-  <div className="blog-discovery" data-frame="black">
+  <div className="blog-discovery" data-frame="purple">
   <PanelArt />
   <header className="blog-heading"><h1>{text.title}</h1><p>{text.intro}</p></header>
+  <details className="blog-filters" open={active}>
+  <summary aria-label={text.search} title={text.search}><span aria-hidden="true">+</span></summary>
   <form className="blog-search" action="/blog" role="search">
    <div className="blog-search-query"><label htmlFor="blog-query">{text.search}</label><input id="blog-query" type="search" name="q" maxLength={160} defaultValue={filters.q} placeholder={text.searchHint}/></div>
    <div><label htmlFor="blog-month">{text.month}</label><select id="blog-month" name="month" defaultValue={filters.month}><option value="">{text.allMonths}</option>{months.map(m=><option key={m} value={m}>{monthLabel(m)}</option>)}</select></div>
@@ -47,6 +49,7 @@ export default async function Page({searchParams}) {
    <div><label htmlFor="blog-to">{text.to}</label><input id="blog-to" name="to" type="date" defaultValue={filters.to}/></div>
    <button className="hero-button hero-button-primary" type="submit">{text.apply}</button>{active&&<Link href="/blog">{text.clear}</Link>}
   </form>
+  </details>
   </div>
   <div data-blog-results>
   {!response.ok?<p className="blog-empty" role="status">{text.unavailable}</p>:!posts.length?<p className="blog-empty">{active?text.noMatches:text.empty}</p>:<>

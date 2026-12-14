@@ -143,7 +143,8 @@
   margin: 0;
   font: 400 clamp(2.3rem, 6vw, 4.3rem)/1.03 Georgia, 'Times New Roman', serif;
   letter-spacing: -.04em;
-  text-shadow: 0 2px 15px #000;
+  color: #fffdf4;
+  text-shadow: 0 2px 5px #130d02, 0 0 10px #ffdc807d, 0 0 28px #f5b94580, 0 0 54px #e7aa413d;
 }
 
 .identity p {
@@ -209,9 +210,22 @@
   margin-inline: auto;
 }
 
-.daily h2 {
-  margin-bottom: 13px;
+.daily .verseCard h2 {
+  margin: 7px 0 4px;
+  color: #73521b;
+  font: 500 clamp(1rem, 5vw, 1.85rem)/1.3 "Palatino Linotype", Palatino, Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .065em;
   text-align: center;
+  text-shadow: 0 1px 0 #fff9df;
+}
+.daily .verseCard h2::after {
+  content: "";
+  display: block;
+  width: 70%;
+  height: 1px;
+  margin: 10px auto 0;
+  background: linear-gradient(90deg, transparent, #b28a38, transparent);
 }
 
 .daily .verseCard {
@@ -234,11 +248,19 @@
 }
 
 .verseStar {
-  align-self: center;
-  color: #d5b745;
-  font-size: 2.25rem;
-  line-height: 1;
-  margin: 4px 0 8px;
+  position: relative;
+  font-size: 1.2em;
+  color: #926815;
+}
+.verseStar::after {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-55%, -51%);
+  font: .55em/1 Georgia, serif;
+  letter-spacing: 0;
+  color: #bb8620;
 }
 
 .verseCard .verseLanguage,

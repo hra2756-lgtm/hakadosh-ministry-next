@@ -212,16 +212,19 @@ body .youtube-channel-header .youtube-channel-url,
 body .social-card :is(h3, .social-handle, .social-arrow) {
   color: #f5dc93;
 }
-body .blog-discovery .blog-heading > p,
-body .youtube-channel-header :is(.youtube-channel-meta, .youtube-channel-meta span, .youtube-channel-description, .youtube-statistics-note),
+body .blog-discovery .blog-heading > p { color: #f1e6ff; }
+body .youtube-channel-header :is(.youtube-channel-meta, .youtube-channel-meta span, .youtube-channel-description, .youtube-statistics-note) {
+  color: #fff5e8;
+}
 body .social-card .social-description {
   color: #ded8c9;
 }
 .blog-discovery .blog-search :is(input, select) {
-  background: #080808;
+  background: #160c24;
+  border-color: #b39568;
 }
 .blog-discovery .blog-search input::placeholder {
-  color: #bfb8a7;
+  color: #d4c4df;
 }
 @media (max-width: 360px) {
   .blog-discovery .blog-search input[type="search"] { padding-inline: 8px; }
@@ -229,8 +232,12 @@ body .social-card .social-description {
   .blog-discovery .blog-search input::placeholder { font-size: .75rem; }
   .youtube-channel-header .youtube-channel-url { font-size: .85rem; }
 }
-.social-card .social-cta,
 .youtube-channel-header .hero-button-secondary {
+  background: #470310;
+  color: #ffe8ac;
+  border-color: #e3bf72;
+}
+.social-card .social-cta {
   background: linear-gradient(105deg, #a076253f, #e6c76b14);
   color: #efd38b;
   border-color: #a48c50;
