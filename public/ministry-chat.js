@@ -195,7 +195,7 @@
     // pending reply belong to the same conversation in this document.
     for (const selector of ['.chat-heading p', '.chat-intro',
       '.chat-privacy summary', '.chat-privacy p', '.chat-form label', '.chat-clear',
-      '.chat-send', '.chat-footer a', '.chat-footer span', '.chat-starters button']) {
+      '.chat-send', '.chat-footer', '.chat-starters button']) {
       const sources = translated.querySelectorAll(selector)
       root.querySelectorAll(selector).forEach((target, index) => {
         target.replaceChildren(...sources[index].childNodes)

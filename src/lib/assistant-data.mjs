@@ -7,8 +7,8 @@ export const assistantEnabled = (env = process.env) => env.ASSISTANT_ENABLED ===
 export function uncertainAnswer(language) {
   return {
     answer: language === 'es'
-      ? `No tengo suficiente información verificada para responder esa pregunta con confianza.\n\nPuedes reformularla o escribir al ministerio: ${MINISTRY_EMAIL}.`
-      : `I don't have enough verified information to answer that question reliably.\n\nYou can rephrase it or email the ministry: ${MINISTRY_EMAIL}.`,
+      ? 'No tengo suficiente información para confirmarlo. Puedes reformular tu pregunta o escribirnos.'
+      : "I don't have enough information to verify that. You can rephrase your question or email us.",
     sources: [{ title: MINISTRY_EMAIL, url: `mailto:${MINISTRY_EMAIL}` }], quotations: [],
   }
 }
