@@ -86,3 +86,12 @@ test('guidance follows the answer, distinguishes Hugo from Scripture and keeps o
  assert.equal(sources.filter(s=>s.kind==='bible').length,6)
  assert.ok(sources.length<=16 && JSON.stringify({messages:[],sources}).length<=22000)
 })
+
+test('standalone email invitations do not precede prayer or duplicate the contact link',()=>{
+ const base={answer:'No guarantees.\n\n✉️ For personal ministry clarification, you are invited to contact hriver2756@hakadoshministry.com.',sources:[]}
+ const reply=guidedReply(base,'Are these revelations guaranteed?', 'en')
+ assert.ok(reply.answer.startsWith('No guarantees.'))
+ assert.doesNotMatch(reply.answer,/hriver2756/)
+ assert.equal(reply.sources.at(-1).url,'mailto:hriver2756@hakadoshministry.com')
+ assert.match(guidedReply(base,'What is your email?', 'en').answer,/hriver2756/)
+})
