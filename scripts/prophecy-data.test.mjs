@@ -50,3 +50,9 @@ test('secondary topic, workflow and follow-up text are searchable together',()=>
  assert.equal(filterArchive(records,archiveFilters({topic:'nations',workflow:'followUp',q:'especial'})).length,1)
  assert.equal(filterArchive(records,archiveFilters({workflow:'closed'})).length,0)
 })
+
+test('attachment headings use the bilingual kind and preserve publisher overrides',()=>{
+ const [r]=normalizeProphecies([{...record,evidence:[{url:'https://example.org',kind:'article',title:{en:'Legacy'},publisher:'Example'}]}])
+ assert.deepEqual(r.evidenceLinks[0].title,['Article','Artículo'])
+ assert.equal(r.evidenceLinks[0].publisher,'Example')
+})

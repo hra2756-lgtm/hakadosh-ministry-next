@@ -22,10 +22,10 @@ test('blog translations preserve block structure, marks, links and source',()=>{
   assert.throws(()=>translatedFields(plan,{'0':'Amor'}),/Incomplete/)
 })
 test('prophecy translates reverse direction including follow-ups but never URLs or IDs',()=>{
-  const doc={_type:'prophecy',title:{es:'Título'},message:{es:'Mensaje'},topics:['Iglesia'],followUps:[{_key:'u',note:{es:'Nota'},sources:[{_key:'s',title:{es:'Artículo'},links:{es:'https://example.org'}}]}],linkedEntries:[{_ref:'other'}]}
+  const doc={_type:'prophecy',title:{es:'Título'},message:{es:'Mensaje'},topics:['Iglesia'],followUps:[{_key:'u',note:{es:'Nota'},sources:[{_key:'s',title:{es:'Legacy'},context:{es:'Artículo'},links:{es:'https://example.org'}}]}],linkedEntries:[{_ref:'other'}]}
   const plan=translationPlan(doc,'es','en')
   assert.equal(plan.fields.length,4)
-  assert.deepEqual(plan.fields[3].path,['followUps',{_key:'u'},'sources',{_key:'s'},'title'])
+  assert.deepEqual(plan.fields[3].path,['followUps',{_key:'u'},'sources',{_key:'s'},'context'])
   assert.deepEqual(plan.groups.flat().map(item=>item.text),['Título','Mensaje','Nota','Artículo'])
   assert.equal(translationSnapshot({...doc,_rev:'a'}),translationSnapshot({...doc,_rev:'b'}))
   assert.notEqual(translationSnapshot(doc),translationSnapshot({...doc,message:{es:'Edited'}}))
@@ -47,6 +47,18 @@ test('model adapter uses only local endpoints and refuses partial outputs',async
   assert.ok(calls.every(c=>c.url.startsWith('http://127.0.0.1:1234/')))
   assert.equal(JSON.parse(calls[1].opts.body).tools,undefined)
   await assert.rejects(translatePayload(payload,undefined,async(url)=>Response.json(url.endsWith('/models')?{data:[{id:'qwen3.5-9b'}]}:{output:[{type:'message',content:'{}'}],stats:{total_output_tokens:8192}})),/did not finish/)
+})
+
+test('prophecy tags keep the source hash even when the model omits or adds one',()=>{
+ const doc={_type:'prophecy',topics:['#Warning','Church'],topicsEs:['#Advertencia','Iglesia']}
+ for(const [from,to,source,target] of [['en','es','topics','topicsEs'],['es','en','topicsEs','topics']]){
+  const plan=translationPlan(doc,from,to)
+  assert.deepEqual(plan.groups.flat().map(item=>item.text),doc[source].map(tag=>tag.replace(/^#/,'')))
+  for(const first of [doc[target][0].slice(1),doc[target][0]]){
+   assert.deepEqual(translatedFields(plan,{'0':first,'1':'#'+doc[target][1]}),[{path:[target],value:doc[target]}])
+  }
+  assert.throws(()=>translatedFields(plan,{'0':'#','1':'Church'}),/Incomplete translation/)
+ }
 })
 
 test('prophecy tags translate in both directions and retain their order',()=>{

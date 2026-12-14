@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { InlineQuote, InlineQuoteIcon } from '../components/inline-quote.js'
+import { QuotePlugins } from '../components/quote-plugins.js'
 import { Highlight, HighlightIcon, GoldUnderline } from '../components/text-emphasis.js'
 
 const localized = (name, title, type, extra = {}) => defineField({
@@ -35,6 +36,7 @@ export const post = defineType({
     }),
     localized('excerpt', 'Short introduction / Introducción breve', 'text', { rows: 3, validation: rule => rule.max(300) }),
     localized('body', 'Revelation / Revelación', 'array', {
+      components: {portableText: {plugins: QuotePlugins}},
       description: 'End your post with Scriptures: or Escrituras: followed by verse references to add automatic Bible quotations. / Termina con Scriptures: o Escrituras: y las referencias para añadir citas bíblicas. Select words and use Inline Quote for a short quotation. Quote / Scripture styles a whole paragraph. / Selecciona palabras y usa Cita en línea para una cita breve. Quote / Scripture aplica a todo el párrafo.',
       of: [{ type: 'block', styles: [
         { title: 'Paragraph', value: 'normal' }, { title: 'Heading', value: 'h2' },

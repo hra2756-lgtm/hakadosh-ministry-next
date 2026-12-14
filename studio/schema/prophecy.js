@@ -1,9 +1,10 @@
 import { defineField, defineType } from 'sanity'
-import { normalizeTags } from '../../src/lib/prophecy-archive.mjs'
+import { normalizeTags, sourceKinds } from '../../src/lib/prophecy-archive.mjs'
 import { CreationDate } from '../components/prophecy-board.js'
 import {fulfillmentOptions} from '../../src/lib/prophecy-metrics.mjs'
 import {prophecyRichBlock} from './prophecy-rich-block.js'
 import {ProphecyRichInput} from '../components/prophecy-rich-input.js'
+import {QuotePlugins} from '../components/quote-plugins.js'
 import {prophecyBlocks,blocksText} from '../../src/lib/prophecy-richtext.mjs'
 
 const localized = (name, title, type = 'text', extra = {}) => defineField({
@@ -13,14 +14,14 @@ const localized = (name, title, type = 'text', extra = {}) => defineField({
 })
 const source = {
   type: 'object', name: 'archiveSource', title: 'Source / Fuente', fields: [
-    localized('title', 'Source title / Título de la fuente', 'string'),
+    {...localized('title', 'Source title / Título de la fuente', 'string'), hidden:true},
     localized('links', 'Links by language / Enlaces por idioma', 'url', {validation:rule=>rule.uri({scheme:['https']})}),
     defineField({name:'url', title:'Shared link (optional) / Enlace común (opcional)', description:'Used when a language-specific link is empty. Existing links are preserved.', type:'url', validation:rule=>rule.uri({scheme:['https']})}),
-    defineField({name:'kind', title:'Kind / Tipo', type:'string', options:{list:['article','video','website','document','other']}, initialValue:'article'}),
-    defineField({name:'publisher', title:'Publisher / Publicación', type:'string'}),
+    defineField({name:'kind', title:'Type of entry / Tipo de entrada', type:'string', options:{list:Object.entries(sourceKinds).map(([value,labels])=>({value,title:labels.join(' / ')}))}, initialValue:'article'}),
+    defineField({name:'publisher', initialValue:'Hakadosh Ministry', title:'Publisher / Publicación', type:'string'}),
     defineField({name:'publishedAt', title:'Source publication date / Fecha de publicación de la fuente', type:'date'}),
     localized('context', 'Why this source is relevant / Por qué es relevante'),
-  ], validation:rule=>rule.custom(v=>v?.links?.en||v?.links?.es||v?.url?true:'Add an English, Spanish or shared link.'), preview:{select:{title:'title.en', es:'title.es', subtitle:'links.en',spanishUrl:'links.es',sharedUrl:'url'},prepare:({title,es,subtitle,spanishUrl,sharedUrl})=>({title:title||es||'Source / Fuente',subtitle:subtitle||spanishUrl||sharedUrl})},
+  ], validation:rule=>rule.custom(v=>v?.links?.en||v?.links?.es||v?.url?true:'Add an English, Spanish or shared link.'), preview:{select:{kind:'kind', subtitle:'links.en',spanishUrl:'links.es',sharedUrl:'url'},prepare:({kind,subtitle,spanishUrl,sharedUrl})=>({title:(Object.hasOwn(sourceKinds,kind)?sourceKinds[kind]:sourceKinds.other).join(' / '),subtitle:subtitle||spanishUrl||sharedUrl})},
 }
 const sourceList = (name,title) => defineField({name,title,type:'array',of:[source],validation:rule=>rule.max(30)})
 const nonEmpty = value => Boolean(value?.en?.trim() || value?.es?.trim())
@@ -45,7 +46,7 @@ export const prophecy = defineType({
       {title:'Vision / Visión',value:'vision'},{title:'Dream / Sueño',value:'dream'},{title:'Word of knowledge / Palabra de conocimiento',value:'knowledge'},{title:'Word of wisdom / Palabra de sabiduría',value:'wisdom'},{title:'Warning / Advertencia',value:'warning'},{title:'Intercession / Intercesión',value:'intercession'},{title:'Prediction / Predicción',value:'prediction'},
     ]},validation:rule=>rule.required()},
     {...localized('message','Previous plain message / Mensaje anterior','text'),hidden:true},
-    {...localized('messageRich','Original prophecy / Profecía original','array',{of:[prophecyRichBlock],components:{input:ProphecyRichInput}}),group:'original',description:'Preserve the original wording. Use the toolbar to format selected text. / Conserva el mensaje original. Usa la barra para dar formato al texto seleccionado.'},
+    {...localized('messageRich','Original prophecy / Profecía original','array',{of:[prophecyRichBlock],components:{input:ProphecyRichInput,portableText:{plugins:QuotePlugins}}}),group:'original',description:'Preserve the original wording. Use the toolbar to format selected text. / Conserva el mensaje original. Usa la barra para dar formato al texto seleccionado.'},
     {...sourceList('originalSources','Original video, post or document / Fuente original'),group:'original'},
     {name:'relatedPosts',title:'Related blog posts / Publicaciones relacionadas',description:'Select existing posts from this Development dataset. Only published posts appear on the website.',type:'array',group:'original',of:[{type:'reference',to:[{type:'post'}],options:{disableNew:true}}],validation:rule=>rule.unique().max(30)},
     {name:'followUps',title:'Dated follow-ups / Seguimientos fechados',type:'array',group:'tracking',of:[{type:'object',name:'prophecyUpdate',fields:[
