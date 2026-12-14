@@ -43,7 +43,16 @@ export function guidedReply(result, message, language) {
   const closing = es
     ? '🙏 Lleva primero tus inquietudes a Dios en oración, luego lee la Biblia y, si deseas conversar, escríbenos.'
     : '🙏 Bring your questions to God in prayer first, then read the Bible. If you’d like to talk, reach out to us.'
-  const parts = [result.answer]
+  // Remove only standalone, routine email invitations. Keep safety guidance,
+  // substantive policy information and direct answers to contact questions.
+  const paragraphs = result.answer.split(/\n+/)
+  const direct = /contact|email|e-mail|correo|escrib/i.test(message)
+  const body = paragraphs.filter(paragraph => {
+    if (direct || !paragraph.includes(LEGAL_EMAIL)) return true
+    if (/emergency|urgent|danger|crisis|safety|emergencia|peligro|seguridad|privacy|privacidad|rights|derechos/i.test(paragraph)) return true
+    return !/^(?:✉️?\s*|For (?:personal|more|a personal|further)|Para (?:una|más)|You can (?:email|contact)|Puedes (?:escribir|contactar))/iu.test(paragraph.trim())
+  }).join('\n\n')
+  const parts = [body || result.answer]
   if (insight.test(content) && !attributed.test(result.answer)) parts.push(note)
   parts.push(closing)
   const email = 'mailto:' + LEGAL_EMAIL
