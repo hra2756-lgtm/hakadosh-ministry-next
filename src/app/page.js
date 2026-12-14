@@ -83,6 +83,7 @@ function Arrow() {
 }
 
 function VerseCard({ verse, language }) {
+  const [before, after] = hubText[language].daily.split('o')
   return <Link
     className={styles.verseCard}
     data-frame="paper"
@@ -92,7 +93,9 @@ function VerseCard({ verse, language }) {
     lang={language}
   >
     <PanelArt />
-    <span className={styles.verseStar} aria-hidden="true">✦</span>
+    <h2 id="hub-daily" aria-label={hubText[language].daily}>
+      {before}<span className={styles.verseStar}>o</span>{after}
+    </h2>
     <span className={styles.verseLanguage}>{channelLabels[language]}</span>
     <blockquote>{verse.text}</blockquote>
     <span className={styles.verseReference}>
@@ -214,7 +217,6 @@ export default async function HomePage() {
             </button>
           ))}
         </div>
-        <h2 id="hub-daily">{copy.daily}</h2>
         <VerseCard verse={verse} language={language} />
       </section>
       <section className={styles.latest} aria-labelledby="hub-latest" data-hub-rail>

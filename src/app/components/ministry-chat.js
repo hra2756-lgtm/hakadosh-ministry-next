@@ -6,12 +6,8 @@ export function MinistryChat({ language }) {
     <div className="ministry-chat" data-ministry-chat data-language={language}>
       <button type="button" className="chat-launch" aria-haspopup="dialog" aria-controls="ministry-chat-dialog"
         aria-label={es ? 'Hablemos — asistente IA de Hakadosh Ministry' : 'Let’s talk — Hakadosh Ministry AI assistant'}>
-        <Image className="chat-launch-logo" src="/favicon.png" alt="" width={40} height={40} />
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z" /><path d="M7 10h8M7 14h5" /></svg>
-        <span className="chat-launch-copy">
-          <span className="chat-launch-invitation" aria-hidden="true">{es ? '¿Cómo puedo servirte hoy?' : 'How can I serve you today?'}</span>
-          <span>{es ? 'Hablemos' : 'Let’s talk'}</span>
-        </span>
+        <Image className="chat-fish" src="/favicon.png" alt="" width={42} height={42} />
       </button>
       <dialog id="ministry-chat-dialog" className="chat-dialog" aria-labelledby="chat-title">
         <header className="chat-heading">

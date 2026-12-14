@@ -24,7 +24,7 @@ export default async function YouTubeGallery({ language, searchParams = {} }) {
   const embedUrl = selected ? `https://www.youtube-nocookie.com/embed/${selected.id}?hl=${uiLanguage}&playsinline=1` : null
   return <section className="youtube-shell" lang={uiLanguage}>
     <script src="/youtube-player.js" defer />
-    <header className="youtube-channel-header" data-frame="black">
+    <header className="youtube-channel-header" data-frame="crimson">
       <PanelArt />
       <a className="youtube-channel-logo" href={channelUrl} target="_blank" rel="noopener noreferrer" aria-label={channelName}>
         <img src="/favicon.png" alt="" width="160" height="160" />

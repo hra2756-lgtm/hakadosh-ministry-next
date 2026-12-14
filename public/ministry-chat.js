@@ -6,29 +6,9 @@
   const form = root.querySelector('form'), input = root.querySelector('textarea'), send = root.querySelector('.chat-send')
   const log = root.querySelector('.chat-messages'), status = root.querySelector('.chat-status'), scroll = root.querySelector('.chat-scroll')
   let messages = [], pending = false, controller
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let invitationInterval, invitationTimeout
-  function stopInvitation() {
-    clearInterval(invitationInterval); clearTimeout(invitationTimeout)
-    launch.classList.remove('is-inviting')
-  }
-  function scheduleInvitation() {
-    stopInvitation()
-    if (reducedMotion.matches || document.hidden || dialog.open) return
-    invitationInterval = setInterval(() => {
-      if (dialog.open || document.hidden || launch.matches(':hover, :focus-visible')) return
-      launch.classList.add('is-inviting')
-      invitationTimeout = setTimeout(() => launch.classList.remove('is-inviting'), 6000)
-    }, 30000)
-  }
-  launch.addEventListener('click', () => { stopInvitation(); dialog.showModal(); input.focus() })
+  launch.addEventListener('click', () => { dialog.showModal(); input.focus() })
   root.querySelector('.chat-close').addEventListener('click', () => dialog.close())
-  dialog.addEventListener('close', () => { launch.focus(); scheduleInvitation() })
-  document.addEventListener('visibilitychange', scheduleInvitation)
-  reducedMotion.addEventListener('change', scheduleInvitation)
-  window.addEventListener('pagehide', stopInvitation)
-  window.addEventListener('pageshow', scheduleInvitation)
-  scheduleInvitation()
+  dialog.addEventListener('close', () => launch.focus())
   const moveDown = () => { scroll.scrollTop = scroll.scrollHeight }
   function clear() {
     controller?.abort(); controller = null; pending = false
@@ -116,7 +96,7 @@
     es = root.dataset.language === 'es'
     // Update only the interface. The current draft, prior messages and any
     // pending reply belong to the same conversation in this document.
-    for (const selector of ['.chat-launch-copy', '.chat-heading p', '.chat-intro',
+    for (const selector of ['.chat-heading p', '.chat-intro',
       '.chat-privacy summary', '.chat-privacy p', '.chat-form label', '.chat-clear',
       '.chat-send', '.chat-footer a', '.chat-footer span', '.chat-starters button']) {
       const sources = translated.querySelectorAll(selector)
