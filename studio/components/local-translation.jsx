@@ -1,3 +1,5 @@
+import {GrammarReview} from './grammar-review.jsx'
+import {grammarRows,matchIssues} from '../lib/grammar.mjs'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {PatchEvent,set,setIfMissing} from 'sanity'
 import {translationPlan,translatedFields,translationSnapshot} from '../lib/translation.mjs'
@@ -13,9 +15,33 @@ export function LocalTranslationInput(props) {
   useLayoutEffect(()=>{latest.current=props.value},[props.value])
   useEffect(()=>()=>controller.current?.abort(),[])
   const local=typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(window.location.hostname)&&import.meta.env.DEV
+  const [review,update]=useState(null)
+  const grammar=async()=>{
+    if(controller.current)return
+    if(!local&&!trusted){setMessage('Connect your local AI first. / Conecta tu IA local primero.');return}
+    const rows=grammarRows(latest.current)
+    update(null)
+    if(!rows.length){setMessage('No text to review. / No hay texto para revisar.');return}
+    controller.current=new AbortController()
+    const {signal}=controller.current
+    setBusy(true)
+    setMessage('Checking grammar locally… / Revisando la gramática…')
+    try{
+      const payload={rows:rows.map(({lang,text})=>({lang,text}))}
+      const response=local?await fetch('/__local-grammar',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify(payload),signal}):await deviceRequest('/grammar',payload,signal)
+      const result=await response.json()
+      if(!response.ok||!Array.isArray(result.issues))throw Error(result.error||'Update the local helper and try again.')
+      const issues=matchIssues(rows,result.issues)
+      update({rows,issues,skipped:result.issues.length-issues.length})
+      if(result.incomplete?.length)setMessage('Partial review. Unfinished paragraphs / Revisión parcial. Párrafos pendientes: '+result.incomplete.join(', '))
+      else setMessage('Grammar checked. / Revisión completada.')
+    }catch(error){setMessage(signal.aborted?'Cancelled / Cancelado':error.message)}
+    finally{controller.current=null;setBusy(false)}
+  }
   const translate=async(from,to)=>{
     if(controller.current) return
     if(!local&&!trusted){setMessage('Connect your local AI below first. / Conecta tu IA local primero.');return}
+    update(null)
     const doc=latest.current, snapshot=translationSnapshot(doc)
     const plan=translationPlan(doc,from,to)
     if(!plan.groups.length){setMessage('No source text to translate / No hay texto para traducir.');return}
@@ -89,6 +115,7 @@ export function LocalTranslationInput(props) {
         <div className="ministry-translation-actions" aria-label="Translation direction / Dirección de traducción">
           <button className="ministry-translation-button" type="button" disabled={busy || props.readOnly} onClick={() => translate('en', 'es')}>English → Español</button>
           <button className="ministry-translation-button" type="button" disabled={busy || props.readOnly} onClick={() => translate('es', 'en')}>Español → English</button>
+          <button type="button" className="ministry-translation-button" disabled={busy || props.readOnly} onClick={grammar}>✓ Grammar / Gramática</button>
           {busy && <button className="ministry-translation-cancel" type="button" onClick={() => controller.current?.abort()}>Cancel / Cancelar</button>}
         </div>
         <div className="ministry-translation-notice">
@@ -96,9 +123,10 @@ export function LocalTranslationInput(props) {
           <p>Translate text fields with LM Studio. Formatting and links are preserved. Empty source fields are skipped. Review before publishing.</p>
         </div>
         <div className="ministry-translation-result" role="status" aria-live="polite" aria-busy={busy}>
-          <strong>Translation status / Estado de traducción</strong>
+          <strong>Local AI status / Estado de IA local</strong>
           <p>{message || 'Choose a direction above to translate. / Elige una dirección para traducir.'}</p>
         </div>
+        <GrammarReview review={review} update={update} input={props} busy={busy}/>
       </section>
       {props.renderDefault(props)}
     </div>

@@ -38,15 +38,71 @@ test('local bridge rejects foreign origins, hosts, missing headers and oversized
   assert.throws(()=>validatePayload({from:'en',to:'en',groups:[]}),/Invalid/)
   assert.throws(()=>validatePayload({from:'en',to:'es',groups:[[{id:'0',text:'x'.repeat(13000)}]]}),/too long/)
 })
-test('model adapter uses only local endpoints and refuses partial outputs',async()=>{
-  const payload={from:'en',to:'es',groups:[[{id:'0',text:'God '}]]}
+function localModel(reply) {
   const calls=[]
-  const fake=async(url,opts)=>{calls.push({url,opts});return Response.json(url.endsWith('/models')?{data:[{id:'qwen/qwen3.5-9b'}]}:{output:[{type:'message',content:'{"0":"Dios"}'}],stats:{total_output_tokens:8}})}
-  const result=await translatePayload(payload,undefined,fake)
-  assert.equal(result.translations['0'],'Dios ')
-  assert.ok(calls.every(c=>c.url.startsWith('http://127.0.0.1:1234/')))
-  assert.equal(JSON.parse(calls[1].opts.body).tools,undefined)
-  await assert.rejects(translatePayload(payload,undefined,async(url)=>Response.json(url.endsWith('/models')?{data:[{id:'qwen3.5-9b'}]}:{output:[{type:'message',content:'{}'}],stats:{total_output_tokens:8192}})),/did not finish/)
+  const fetcher=async(url,opts)=>{
+    assert.equal(opts.redirect,'error')
+    if(url==='http://127.0.0.1:1234/v1/models')return Response.json({data:[{id:'qwen/qwen3.5-9b'}]})
+    assert.equal(url,'http://127.0.0.1:1234/v1/chat/completions')
+    const body=JSON.parse(opts.body)
+    calls.push(body)
+    return Response.json({choices:[reply(calls.length,body)]})
+  }
+  return {calls,fetcher}
+}
+const complete=content=>({finish_reason:'stop',message:{content}})
+const request={from:'en',to:'es',groups:[[{id:'0',text:'God '}]]}
+
+test('model adapter enforces a local response schema and keeps whitespace and quoted lines',async()=>{
+  const input={...request,groups:[[{id:'0',text:' God  '},{id:'1',text:'  "Love"\r\n\r\n  Hope\n'}]]}
+  const {calls,fetcher}=localModel(()=>complete(JSON.stringify({'0':'Dios','1':'"Amor"','1_4':'Esperanza'})))
+  const result=await translatePayload(input,undefined,fetcher)
+  assert.deepEqual(result.translations,{'0':' Dios  ','1':'  "Amor"\r\n\r\n  Esperanza\n'})
+  assert.equal(calls.length,1)
+  const body=calls[0]
+  assert.equal(body.tools,undefined)
+  assert.equal(body.store,false)
+  assert.equal(body.response_format.type,'json_schema')
+  const format=body.response_format.json_schema
+  assert.equal(format.strict,true)
+  assert.equal(format.schema.additionalProperties,false)
+  assert.deepEqual(format.schema.required,['0','1','1_4'])
+  assert.deepEqual(Object.keys(format.schema.properties),format.schema.required)
+})
+
+test('long paragraphs retain every styled segment across batches',async()=>{
+  const group=Array.from({length:75},(_,i)=>({id:String(i),text:'Line '+i+' '}))
+  const {calls,fetcher}=localModel((i,body)=>{
+    const batch=JSON.parse(body.messages[1].content)
+    return complete(JSON.stringify(Object.fromEntries(batch.map(({id,text})=>[id,text.replace('Line','Línea')]))))
+  })
+  const result=await translatePayload({...request,groups:[group]},undefined,fetcher)
+  assert.deepEqual(calls.map(call=>call.response_format.json_schema.schema.required.length),[32,32,11])
+  assert.deepEqual(result.translations,Object.fromEntries(group.map(({id})=>[id,'Línea '+id+' '])))
+})
+
+test('retry only the failed paragraph once, with no partial results',async()=>{
+  const input={...request,groups:[...request.groups,[{id:'1',text:'Peace'}]]}
+  const {calls,fetcher}=localModel(i=>complete(['{"0":"Dios"}','invalid text','{"1":"Paz"}'][i-1]))
+  assert.deepEqual((await translatePayload(input,undefined,fetcher)).translations,{'0':'Dios ','1':'Paz'})
+  assert.deepEqual(calls.map(c=>c.response_format.json_schema.schema.required),[['0'],['1'],['1']])
+  for(const bad of ['invalid','null','{}','["Dios"]','{"0":""}','{"0":"Dios","1":"extra"}']) {
+    const model=localModel(()=>complete(bad))
+    await assert.rejects(translatePayload(request,undefined,model.fetcher),/part 1 of 1.*Nothing was changed/)
+    assert.equal(model.calls.length,2)
+  }
+})
+test('tool calls, truncation and cancellation never trigger a retry',async()=>{
+  const valid=complete('{"0":"Dios"}')
+  for (const bad of [{...valid,finish_reason:'length'},{...valid,message:{...valid.message,tool_calls:[{}]}}]) {
+    const {calls,fetcher}=localModel(()=>bad)
+    await assert.rejects(translatePayload(request,undefined,fetcher),/did not finish/)
+    assert.equal(calls.length,1)
+  }
+  const cancel=new AbortController()
+  const {calls,fetcher}=localModel(()=>{cancel.abort();return complete('invalid')})
+  await assert.rejects(translatePayload(request,cancel.signal,fetcher),{name:'AbortError'})
+  assert.equal(calls.length,1)
 })
 
 test('prophecy tags keep the source hash even when the model omits or adds one',()=>{
