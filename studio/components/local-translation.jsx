@@ -3,11 +3,31 @@ import {grammarRows,matchIssues} from '../lib/grammar.mjs'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {PatchEvent,set,setIfMissing} from 'sanity'
 import {translationPlan,translatedFields,translationSnapshot} from '../lib/translation.mjs'
+import {runGrammar,runTranslation} from '../lib/translation-run.mjs'
 import './local-translation.css'
 import {loadDevice,pairBrowser,deviceRequest,forgetDevice} from '../lib/browser-pairing.js'
 
+function VerificationResults({result}){
+  if(!result)return null
+  const {report:r,total}=result
+  return <div className="ministry-verification">
+    <strong>Translation verification / Verificación de traducción</strong>
+    <p>Sections checked / Secciones comprobadas · {r.verified} {r.unresolved?'/ '+r.sections:''}</p>
+    <p>Automatically corrected / Corregidas automáticamente · {r.corrected}</p>
+    {!!r.references&&<p>Scripture references / Referencias bíblicas · {r.references}</p>}
+    {!!r.numbers&&<p>Numeric values / Valores numéricos · {r.numbers}</p>}
+    {!!r.dates&&<p>Dates / Fechas · {r.dates}</p>}
+    {!!r.links&&<p>Links / Enlaces · {r.links}</p>}
+    {!!r.tags&&<p>Hashtags / Etiquetas · {r.tags}</p>}
+    <p>Unresolved sections / Secciones pendientes · {r.unresolved}</p>
+    {r.groups<total&&<p>Remaining blocks / Bloques sin comprobar · {total-r.groups}</p>}
+    {!r.unresolved&&<p>Formatting retained / Formato conservado</p>}
+  </div>
+}
+
 export function LocalTranslationInput(props) {
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('')
+  const [verification,setVerification]=useState(null)
   const [trusted,setTrusted]=useState(false)
   useEffect(()=>{loadDevice().then(d=>setTrusted(Boolean(d&&d.expires>Date.now()))).catch(()=>{});},[])
   const [pairingKey,setPairingKey]=useState('')
@@ -18,6 +38,7 @@ export function LocalTranslationInput(props) {
   const [review,update]=useState(null)
   const grammar=async()=>{
     if(controller.current)return
+    setVerification(null)
     if(!local&&!trusted){setMessage('Connect your local AI first. / Conecta tu IA local primero.');return}
     const rows=grammarRows(latest.current)
     update(null)
@@ -27,10 +48,12 @@ export function LocalTranslationInput(props) {
     setBusy(true)
     setMessage('Checking grammar locally… / Revisando la gramática…')
     try{
-      const payload={rows:rows.map(({lang,text})=>({lang,text}))}
-      const response=local?await fetch('/__local-grammar',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify(payload),signal}):await deviceRequest('/grammar',payload,signal)
-      const result=await response.json()
-      if(!response.ok||!Array.isArray(result.issues))throw Error(result.error||'Update the local helper and try again.')
+      const result=await runGrammar(rows,async payload=>{
+        const response=local?await fetch('/__local-grammar',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify(payload),signal}):await deviceRequest('/grammar',payload,signal)
+        const data=await response.json()
+        if(!response.ok||!Array.isArray(data.issues))throw Error(data.error||'Update the local helper and try again.')
+        return data
+      },signal,(done,total)=>setMessage(`Checking grammar / Revisando gramática · ${done} / ${total}`))
       const issues=matchIssues(rows,result.issues)
       update({rows,issues,skipped:result.issues.length-issues.length})
       if(result.incomplete?.length)setMessage('Partial review. Unfinished paragraphs / Revisión parcial. Párrafos pendientes: '+result.incomplete.join(', '))
@@ -40,6 +63,7 @@ export function LocalTranslationInput(props) {
   }
   const translate=async(from,to)=>{
     if(controller.current) return
+    setVerification(null)
     if(!local&&!trusted){setMessage('Connect your local AI below first. / Conecta tu IA local primero.');return}
     update(null)
     const doc=latest.current, snapshot=translationSnapshot(doc)
@@ -48,13 +72,23 @@ export function LocalTranslationInput(props) {
     if(plan.fields.some(f=>f.previous!==undefined&&f.previous!==null&&f.previous!=='')&&!window.confirm(`Replace existing ${to==='es'?'Spanish':'English'} text for these fields? / ¿Reemplazar la traducción existente?`))return
     controller.current=new AbortController();setBusy(true);setMessage('Translating locally… You can cancel. / Traduciendo localmente… Puedes cancelar.')
     try {
-      const response=local?await fetch('/__local-translation',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify({from,to,groups:plan.groups}),signal:controller.current.signal}):await deviceRequest('/translate',{from,to,groups:plan.groups},controller.current.signal)
-      const result=await response.json()
-      if(!response.ok)throw new Error(result.error||'Local translation unavailable.')
+      const {signal}=controller.current
+      const result=await runTranslation(plan,async payload=>{
+        const response=local?await fetch('/__local-translation',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Translation':'1'},body:JSON.stringify(payload),signal}):await deviceRequest('/translate',payload,signal)
+        const data=await response.json()
+        if(!response.ok)throw new Error(data.error||'Local translation unavailable.')
+        return data
+      },signal,(done,total)=>setMessage(`Translating and checking / Traduciendo y verificando · ${done} / ${total}`))
       if(translationSnapshot(latest.current)!==snapshot)throw new Error('The entry changed while translating. Nothing was replaced; click Translate again. / La entrada cambió; vuelve a traducir.')
+      if(result.report.unresolved){
+        setVerification({report:result.report,total:result.total})
+        setMessage('Verification incomplete. No edits made. / Verificación incompleta. No se hicieron cambios.')
+        return
+      }
       const fields=translatedFields(plan,result.translations)
       props.onChange(PatchEvent.from(fields.flatMap(field=>[...(field.path.length>1?[setIfMissing({},field.path.slice(0,-1))]:[]),set(field.value,field.path)])))
-      setMessage(`Translated ${fields.length} fields with ${result.model}. Review and edit before publishing. / Revisa y edita antes de publicar.`)
+      setVerification({report:result.report,total:result.total})
+      setMessage(`Translated fields / Campos traducidos · ${fields.length} · ${result.model}`)
     } catch(error) {setMessage(error.name==='AbortError'?'Cancelled. Nothing changed. / Cancelado.':error instanceof TypeError?'Cannot reach local AI. Start the translation helper and LM Studio, then allow local-device access in your browser. If using sanity.io, try the direct hakadosh-ministry.sanity.studio address. / Inicia el asistente local y LM Studio y permite el acceso local.':error.message)}
     finally {controller.current=null;setBusy(false)}
   }
@@ -125,6 +159,7 @@ export function LocalTranslationInput(props) {
         <div className="ministry-translation-result" role="status" aria-live="polite" aria-busy={busy}>
           <strong>Local AI status / Estado de IA local</strong>
           <p>{message || 'Choose a direction above to translate. / Elige una dirección para traducir.'}</p>
+          <VerificationResults result={verification}/>
         </div>
         <GrammarReview review={review} update={update} input={props} busy={busy}/>
       </section>

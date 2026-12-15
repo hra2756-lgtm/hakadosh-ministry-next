@@ -1,6 +1,6 @@
 # Local editor translation
 
-Translation runs only in local Studio. Choose Development for testing or Production to edit live content. Hosted Studio can connect to the authenticated loopback helper described below.
+The local Studio and the authenticated helper for hosted Studio run translation and grammar checks on this PC. Choose Development for testing or Production to edit live content.
 
 1. Open LM Studio on the same PC and load **Qwen 3.5 9B**.
 2. Start the Developer server on port **1234**, with network serving disabled (loopback only). No CORS setting is needed: the local Studio server calls LM Studio, not the browser.
@@ -10,14 +10,24 @@ Translation runs only in local Studio. Choose Development for testing or Product
 6. Review and edit the resulting draft. Publish manually when ready.
 
 Blog: title, introduction, formatted body and image description.
-Prophecy: title, message, results, follow-up notes, source/evidence titles and context, and topic tags (English and Spanish lists in matching order).
+Prophecy: title, message, results, follow-up notes, source/evidence context, and topic tags (English and Spanish lists in matching order).
 URLs, reference IDs, dates and workflow statuses are not translated. Empty source fields are skipped; delete their target text manually if desired. Links and rich-text structure are copied from the source body; the model supplies only translated text. Formatting remains attached to the corresponding text segments, but review wording around formatting boundaries because languages order words differently.
 
 No cloud fallback is used. The model has no Sanity credentials or tools. Drafts are still saved to Sanity by the signed-in Studio. The middleware accepts only same-origin requests on localhost:3333 / 127.0.0.1:3333, has request-size and time limits, and allows one translation at a time. It is absent from production builds. If LM Studio authentication is enabled, set `LOCAL_TRANSLATION_API_KEY` in the server process environment before starting Studio; never use a `SANITY_STUDIO_` prefix for that secret.
 
 Cancelling, model errors or editing the entry while a request is running discard the pending result. Repeated translation replaces the target language fields after confirmation. Standard Studio undo/history remains available. The original language is not replaced.
 
-Checks: `node --test --test-isolation=none scripts/local-translation.test.mjs`
+## Accuracy and verification
+
+The two translation buttons run verification automatically. The report shows counts only. The separate Grammar button keeps its interactive suggestions. No text is published by these tools.
+
+- Requests are sequential. The editor groups up to 10 blocks or about 2,200 characters per request, splitting large pasted paragraphs while retaining the original formatting slots. The model works on about 500 characters of new text at once. It prefers sentence boundaries and keeps individual words intact. A short excerpt of up to 200 characters gives context within a field. The helper discards the extra translated context slot.
+- Edit `lib/ministry-terms.json` to change preferred translations. Each English phrase maps to its Spanish equivalent. Use distinct phrases in each language. Restart the local development server or paired helper after changing the file.
+- The helper compares recognized Bible references, numbers, written dates, percentages, links and hashtag markers. It also checks for likely repetition, omissions and specific changes of speaker or certainty. A separate request to the same local model compares the translation with the source. These checks cannot guarantee accuracy.
+- A flagged section gets one fresh translation and verification. If it still fails, the editor leaves the entire destination unchanged, including any existing translation. A failed or cancelled request also leaves the document untouched.
+- The helper uses temperature zero and no extended reasoning for these requests. Global LM Studio settings are unchanged. The local helper and the hosted Studio must both support verification before using this release together.
+
+Run the local checks from the project root with `node --test --test-isolation=none scripts/local-translation.test.mjs scripts/long-text.test.mjs scripts/grammar.test.mjs scripts/translation-accuracy.test.mjs scripts/trusted-devices.test.mjs`.
 
 ## Hosted Production Studio
 

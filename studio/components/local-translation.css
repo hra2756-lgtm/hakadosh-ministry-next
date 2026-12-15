@@ -30,3 +30,5 @@
 .grammar-choice{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;background:#101624;border:1px solid #b49b59;padding:12px;border-radius:12px;font-size:14px}
 .grammar-choice>b,.grammar-choice>span{width:100%}
 .grammar-choice button:first-of-type{background:#f4da86;color:#15171a}
+.ministry-verification{margin-top:14px;padding-top:12px;border-top:1px solid #b49b5966;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.ministry-verification strong{color:#f4da86}

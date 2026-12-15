@@ -13,7 +13,10 @@ test('grammar does not offer multi-sentence rewrites',()=>{
 function mock(answer){
   return async(url,opts)=>{
     if(url.endsWith('/models'))return Response.json({data:[{id:'qwen3.5-9b'}]})
-    const content=answer(JSON.parse(opts.body).messages[1].content)
+    const request=JSON.parse(opts.body)
+    const format=request.response_format.json_schema
+    const content=format.name==='verify_translation'?{verdict:'faithful'}:
+      answer(request.messages[1].content)
     return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(content)}}]})
   }
 }
@@ -26,8 +29,8 @@ test('long Spanish paragraphs and sentences reassemble without changed separator
   let calls=0
   const result=await translatePayload({from:'es',to:'en',groups:[[{id:'0',text}]]},undefined,mock(input=>{
     calls++
-    const batch=JSON.parse(input)
-    assert.ok(batch.reduce((n,item)=>n+item.text.length,0)<=chunkLimit)
+    const batch=JSON.parse(input).targets
+    assert.ok((calls===1?batch:batch.slice(1)).reduce((n,item)=>n+item.text.length,0)<=chunkLimit)
     return Object.fromEntries(batch.map(item=>[item.id,item.text]))
   }))
   assert.equal(result.translations[0],text)
@@ -51,7 +54,7 @@ test('only retry the affected section, using smaller pieces',async()=>{
   const text='One sentence. Another sentence. '.repeat(12)
   const seen=[]
   const result=await reviewGrammar({rows:[{text,lang:'en'}]},undefined,mock(piece=>{
-    seen.push(piece)
+    seen.push(piece.startsWith('{')?JSON.parse(piece).target:piece)
     return piece===text?{}:{issues:[]}
   }))
   assert.equal(seen.slice(1).join(''),text)

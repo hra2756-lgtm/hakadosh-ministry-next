@@ -2,12 +2,13 @@
 import {prophecyBlocks} from '../../src/lib/prophecy-richtext.mjs'
 export function translationPlan(doc, from, to) {
   if (!['en','es'].includes(from) || !['en','es'].includes(to) || from===to) throw new Error('Invalid translation direction.')
-  const fields=[], groups=[]
+  const fields=[], groups=[], continuations=[]
   let index=0
   const add=(parent,path)=>{
     const value=parent?.[from]
     if (value===undefined || value===null || value==='') return
     const template=structuredClone(value), slots=[]
+    const firstGroup=groups.length
     if(typeof value==='string') {
       const id=String(index++); slots.push({id,path:[]}); groups.push([{id,text:value}])
     } else if(Array.isArray(value)) {
@@ -21,6 +22,7 @@ export function translationPlan(doc, from, to) {
         if(group.length) groups.push(group)
       })
     }
+    for(let i=firstGroup;i<groups.length;i++)continuations.push(i>firstGroup)
     if(slots.length) fields.push({path,template,slots,previous:parent?.[to]})
   }
   const sources=(items,path)=>(items||[]).forEach(item=>{
@@ -46,7 +48,7 @@ export function translationPlan(doc, from, to) {
         slots.push({id,path:[i],tagPrefix:source.startsWith('#')?'#':''})
         group.push({id,text})
       })
-      if(group.length){groups.push(group);fields.push({targetPath,template:[...sourceTags],slots,previous:doc[targetPath[0]]})}
+      if(group.length){groups.push(group);continuations.push(false);fields.push({targetPath,template:[...sourceTags],slots,previous:doc[targetPath[0]]})}
     }
     sources(doc.originalSources,['originalSources']); sources(doc.evidence,['evidence'])
     for(const update of doc.followUps||[]) {
@@ -55,7 +57,7 @@ export function translationPlan(doc, from, to) {
       add(update.note,[...path,'note']); sources(update.sources,[...path,'sources'])
     }
   }
-  return {from,to,fields,groups}
+  return {from,to,fields,groups,continuations}
 }
 
 export function translatedFields(plan, translations) {

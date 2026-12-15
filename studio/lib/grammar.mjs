@@ -11,6 +11,7 @@ export function grammarRows(doc){
         continue
       }
       if(path[0]==='messageRich'&&!Array.isArray(doc.messageRich?.[lang]))continue
+      let continues=false
       for(const block of template){
         if(block._type!=='block'||block.style==='blockquote'||!block._key)continue
         let text=''
@@ -22,7 +23,10 @@ export function grammarRows(doc){
           }
           text+=value
         }
-        if(parts.length&&text.trim())rows.push({lang,text,parts})
+        if(parts.length&&text.trim()){
+          rows.push({lang,text,parts,continues})
+          continues=true
+        }
       }
     }
   }
