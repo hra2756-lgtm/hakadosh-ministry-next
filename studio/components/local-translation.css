@@ -12,3 +12,21 @@
 .ministry-translation strong{display:block;font-size:15px;margin-bottom:5px}
 .ministry-translation p{margin:0}
 @media(max-width:480px){.ministry-translation-button{width:100%}.ministry-translation-notice,.ministry-translation-result{padding:15px}}
+
+.grammar-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.grammar-panel>*{grid-column:1/-1}
+.grammar-panel>strong{grid-area:1/1}
+.grammar-panel .grammar-close{grid-area:1/2}
+.grammar-list{--row-size:5.5rem;position:relative;max-height:calc(3 * var(--row-size));overflow-y:auto;overflow-anchor:none;scroll-snap-type:y proximity;scrollbar-color:#d6b858 #101624}
+.grammar-row{box-sizing:border-box;height:var(--row-size);padding:12px 0;border-top:1px solid #617087;scroll-snap-align:start}
+.grammar-row.is-open{height:auto;min-height:var(--row-size)}
+.grammar-row>b,.grammar-choice>b{color:#f4da86}
+.grammar-row p{display:flex;align-items:center;font-size:16px;line-height:1.9}
+.grammar-row>b,.grammar-row p>span,.grammar-row .grammar-mark{display:block;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.grammar-row .grammar-before{direction:rtl}
+.grammar-panel button{font:inherit;color:inherit;cursor:pointer;border:1px solid #928158;border-radius:12px;padding:4px 10px;background:#111826}
+.grammar-panel button:hover{border-color:#ffe691}
+.grammar-panel .grammar-mark{flex:none;max-width:75%;padding:0;border:0;background:#792c3a80;border-radius:3px;text-decoration:underline wavy #ff7479;text-underline-offset:4px;text-align:left}
+.grammar-choice{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;background:#101624;border:1px solid #b49b59;padding:12px;border-radius:12px;font-size:14px}
+.grammar-choice>b,.grammar-choice>span{width:100%}
+.grammar-choice button:first-of-type{background:#f4da86;color:#15171a}

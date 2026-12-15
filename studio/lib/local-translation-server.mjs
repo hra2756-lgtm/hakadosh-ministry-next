@@ -1,3 +1,4 @@
+import {textChunks,batches} from './text-chunks.mjs'
 // Shared by the local Studio middleware and the paired helper for hosted Studio.
 const endpoint='http://127.0.0.1:1234/v1'
 const maxBytes=240000
@@ -25,14 +26,13 @@ export function validatePayload(value) {
   if(size>60000||ids.size>2000)throw new Error('This entry is too long for one translation.')
   return value
 }
-async function limitedJson(response) {
+export async function limitedJson(response) {
   if(!response.ok)throw new Error('LM Studio request failed. Check that the local model is loaded and its context is large enough.')
   let content='';const reader=response.body.getReader(),decoder=new TextDecoder()
   try {while(true){const {done,value}=await reader.read();if(done)break;content+=decoder.decode(value,{stream:true});if(content.length>maxBytes)throw new Error('Model response too large.')}content+=decoder.decode()} finally {await reader.cancel()}
   return JSON.parse(content)
 }
-export async function translatePayload(payload,signal,fetcher=fetch) {
-  validatePayload(payload)
+export async function localModel(signal,fetcher) {
   const headers={'Content-Type':'application/json'}
   // Optional local-server auth stays in the Node process, never in the Studio bundle.
   if(process.env.LOCAL_TRANSLATION_API_KEY)headers.Authorization=`Bearer ${process.env.LOCAL_TRANSLATION_API_KEY}`
@@ -41,6 +41,12 @@ export async function translatePayload(payload,signal,fetcher=fetch) {
   try {models=await limitedJson(await fetcher(`${endpoint}/models`,options))}catch {throw new Error('Open LM Studio, load Qwen 3.5 9B, and start its local server on 127.0.0.1:1234. No cloud fallback is used.')}
   const model=models.data?.find(m=>/qwen.*3[._-]?5.*9b/i.test(m.id))?.id
   if(!model)throw new Error('Qwen 3.5 9B is not available in LM Studio. Load that model and try again.')
+  return {options,model}
+}
+
+export async function translatePayload(payload,signal,fetcher=fetch) {
+  validatePayload(payload)
+  const {options,model}=await localModel(signal,fetcher)
   const translations={}
   const language={en:'English',es:'Spanish'}
   const system = 'Translate from ' + language[payload.from] + ' to ' + language[payload.to] + '. ' +
@@ -56,7 +62,7 @@ export async function translatePayload(payload,signal,fetcher=fetch) {
     const parts = []
     const spans = group.map(({id, text}) => ({
       id,
-      lines: text.split(/(\r\n?|\n)/).map((line, i) => {
+      lines: text.split(/(\r\n?|\n)/).flatMap(line=>textChunks(line,payload.from)).map((line, i) => {
         if (!line.trim()) return line
         const key = i === 0 ? id : id + '_' + i
         parts.push({id:key, text:line.trim()})
@@ -64,8 +70,7 @@ export async function translatePayload(payload,signal,fetcher=fetch) {
       }),
     }))
     const translated = {}
-    for (let offset=0; offset<parts.length; offset+=batchSize) {
-      const batch = parts.slice(offset,offset+batchSize)
+    for (const batch of batches(parts,batchSize)) {
       const schema = {
         type:'object',
         properties:Object.fromEntries(batch.map(({id}) => [id,{type:'string'}])),
@@ -111,7 +116,7 @@ export function localTranslationPlugin() {
   let busy=false
   return {name:'ministry-local-translation',apply:'serve',configureServer(server){
     server.middlewares.use(async(req,res,next)=>{
-      if(req.url!=='/__local-translation')return next()
+      if(!['/__local-translation','/__local-grammar'].includes(req.url))return next()
       const send=(status,value)=>{if(!res.destroyed){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value))}}
       if(req.method!=='POST'||!validRequest(req))return send(403,{error:'Local Studio access only.'})
       if(busy)return send(429,{error:'A translation is already running. Please wait.'})
@@ -121,8 +126,9 @@ export function localTranslationPlugin() {
       try {
         let bytes=0;const chunks=[]
         for await(const chunk of req){bytes+=chunk.length;if(bytes>maxBytes)throw new Error('Translation request too large.');chunks.push(chunk)}
-        const payload=validatePayload(JSON.parse(Buffer.concat(chunks).toString('utf8')))
-        const output=await translatePayload(payload,controller.signal)
+        const payload=JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        const run=req.url==='/__local-grammar'?(await import('./grammar-server.mjs')).reviewGrammar:translatePayload
+        const output=await run(payload,controller.signal)
         send(200,output)
       } catch(error){send(400,{error:controller.signal.aborted?'Translation cancelled or timed out. Nothing was changed.':error.message})}
       finally{clearTimeout(timer);res.off('close',cancel);busy=false}

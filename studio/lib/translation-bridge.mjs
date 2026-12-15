@@ -1,6 +1,7 @@
 import {createServer} from 'node:http'
 import {randomBytes,timingSafeEqual} from 'node:crypto'
 import {translatePayload,validatePayload} from './local-translation-server.mjs'
+import {reviewGrammar} from './grammar-server.mjs'
 import {trustedDevices} from './trusted-devices.mjs'
 
 const origins=new Set(['https://hakadosh-ministry.sanity.studio','https://www.sanity.io','https://sanity.io'])
@@ -17,7 +18,7 @@ export function createTranslationBridge({translate=translatePayload,token=random
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'})
       return res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Local translation pairing</title><h1>Connect your Sanity Studio</h1><p>Copy this private pairing key into the Local AI connection field in your ministry Studio. Do not share it. It changes when this helper restarts.</p><p><code>${token}</code></p><p>Keep this helper and LM Studio running on this PC. Close this page after copying.</p></html>`)
     }
-    if(!['/translate','/pair','/unpair','/status'].includes(req.url)||!bridgeRequestAllowed(req))return send(403,{error:'Studio origin not allowed.'})
+    if(!['/translate','/grammar','/pair','/unpair','/status'].includes(req.url)||!bridgeRequestAllowed(req))return send(403,{error:'Studio origin not allowed.'})
     res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
     res.setHeader('Vary','Origin')
     if(req.method==='OPTIONS'){
@@ -44,6 +45,7 @@ export function createTranslationBridge({translate=translatePayload,token=random
       if(!device&&!(bootstrap&&req.url==='/translate'))return send(403,{error:'Pair this Studio with your local helper first. / Conecta este Studio con el asistente local.'})
       if(req.url==='/unpair'){devices.revoke(device.id);return send(200,{unpaired:true})}
       if(req.url==='/status')return send(200,{connected:true,expires:device.expires})
+      if(req.url==='/grammar')return send(200,await reviewGrammar(JSON.parse(body),controller.signal))
       const payload=validatePayload(JSON.parse(body))
       send(200,await translate(payload,controller.signal))
     }catch(error){send(400,{error:controller.signal.aborted?'Translation cancelled. Nothing was changed.':error.message})}
