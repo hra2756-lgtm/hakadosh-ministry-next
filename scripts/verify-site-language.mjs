@@ -4,6 +4,8 @@ import { youtubeChannels } from '../src/lib/youtube-channels.mjs'
 import { MINISTRY_EMAIL, SOCIAL_LINKS } from '../src/lib/contact-config.mjs'
 import { gospelText } from '../src/lib/gospel-translations.mjs'
 import { blogText } from '../src/lib/blog-translations.mjs'
+import { archiveText } from '../src/lib/prophecy-archive.mjs'
+import { getDailyPassage, passageHref } from '../src/lib/bible.mjs'
 
 const base = new URL(process.argv[2] ?? 'http://localhost:3100')
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'Use a local verification server')
@@ -26,10 +28,10 @@ async function page(path, language) {
   return { html: await response.text(), cache: response.headers.get('cache-control') }
 }
 
-const home = {}
 let checkedPages = 0
 for (const language of ['en', 'es']) {
-  for (const route of ['/', ...Object.keys(translations[language].nav).filter(key => key !== 'home').map(key => `/${key}`)]) {
+  const { nav } = translations[language]
+  for (const route of ['/', '/prophecy-archive', ...Object.keys(nav).filter(key => key !== 'home').map(key => `/${key}`)]) {
     const { html, cache } = await page(route, language)
     checkedPages++
     assert.ok(html.includes(`<html lang="${language}"`), `Wrong document language: ${route}`)
@@ -48,11 +50,16 @@ for (const language of ['en', 'es']) {
         return { href: match[1], label: label[1] }
       })
     assert.deepEqual(links, [
-      { href: '/', label: translations[language].nav.home },
+      { href: '/', label: nav.home },
+      { href: '/gospel', label: nav.gospel },
+      { href: '/blog', label: nav.blog },
+      { href: '/prophecy-archive', label: language === 'es' ? 'Archivo de Profecías' : 'Prophecy Archive' },
+      { href: '/music', label: nav.music },
       { href: language === 'es' ? '/youtube-spanish' : '/youtube-english', label: 'YouTube' },
-      ...['blog', 'music', 'gospel', 'store', 'contact'].map(path => ({ href: `/${path}`, label: translations[language].nav[path] })),
+      { href: '/store', label: nav.store },
+      { href: '/contact', label: nav.contact },
     ], 'Menu destinations, order and translated labels must match')
-    assert.equal((navigation.match(/class="site-navigation-icon"/g) || []).length, 7, 'Each menu entry has an icon')
+    assert.equal((navigation.match(/class="site-navigation-icon"/g) || []).length, links.length, 'Each menu entry has an icon')
     if (route === '/contact') {
       assert.ok(html.includes(translations[language].pages.contact.title), 'Wrong welcome heading')
       assert.ok(html.includes(translations[language].contact.formTitle), 'Wrong form language')
@@ -61,8 +68,18 @@ for (const language of ['en', 'es']) {
       assert.ok(html.indexOf('social-card-instagram') < html.indexOf('social-card-x'), 'Instagram precedes X')
       assert.ok(html.includes('action="/api/contact"'), 'Form must use the server endpoint')
     } else if (route === '/') {
-      home[language] = html
-      assert.ok(html.includes(translations[language].home.gospel), 'Wrong homepage button')
+      const shortcuts = html.match(/<nav [^>]*aria-label="(?:Explore the ministry|Explora el ministerio)"[^>]*>[\s\S]*?<\/nav>/)?.[0]
+      assert.ok(shortcuts?.includes('href="/gospel"') && shortcuts.includes(`<span>${nav.gospel}</span>`), 'Missing localized Gospel shortcut')
+      const daily = html.match(/<section [^>]*aria-labelledby="hub-daily"[^>]*>[\s\S]*?<\/section>/)?.[0]
+      assert.ok(daily, 'Missing daily verse section')
+      const verse = getDailyPassage()[language]
+      const href = passageHref(verse.book, verse.chapter, verse.verse, language).replaceAll('&', '&amp;')
+      assert.equal((daily.match(/<blockquote>/g) || []).length, 1, 'Show one daily verse')
+      assert.ok(daily.includes(`href="${href}"`) && daily.includes(verse.reference), 'Wrong daily passage or language')
+      assert.ok(daily.includes(`data-language="${language}" lang="${language}" aria-pressed="true"`), 'Wrong home language toggle')
+    } else if (route === '/prophecy-archive') {
+      assert.ok(html.includes(archiveText[language].intro), 'Wrong archive introduction')
+      assert.ok(html.includes(archiveText[language].search), 'Wrong archive search label')
     } else if (route.startsWith('/youtube-')) {
       assert.ok(html.includes(translations[language].youtube.videos), 'Wrong gallery labels')
       assert.ok(html.includes(translations[language].youtube.subtitle), 'Wrong gallery description')
@@ -90,10 +107,7 @@ for (const language of ['en', 'es']) {
     }
   }
 }
-const versePanels = html => html.match(/<a\b[^>]*class="hero-verse-box daily-verse-link"[^>]*>[\s\S]*?<\/a>/g)
-assert.equal(versePanels(home.en)?.length, 2)
-assert.deepEqual(versePanels(home.en), versePanels(home.es), 'Both verse boxes must remain unchanged')
 for (const cookie of [undefined, 'fr', 'invalid']) {
   assert.ok((await page('/', cookie)).html.includes('<html lang="en"'), 'Default and invalid preferences must use English')
 }
-console.log(`Passed: ${checkedPages} localized pages, language-aware navigation, playlist tabs and subscription links, defaults, private caching, playlist identity, and unchanged verse panels.`)
+console.log(`Passed: ${checkedPages} localized pages, language-aware navigation, playlist tabs and subscription links, defaults, private caching, playlist identity, and localized daily verses.`)

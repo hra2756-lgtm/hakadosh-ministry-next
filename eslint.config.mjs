@@ -1,10 +1,8 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
-import { fixupConfigRules } from "@eslint/compat";
 
 const eslintConfig = defineConfig([
-  // Bridge older plugin APIs while preserving the Next.js rule configuration.
-  ...fixupConfigRules(nextVitals),
+  ...nextVitals,
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

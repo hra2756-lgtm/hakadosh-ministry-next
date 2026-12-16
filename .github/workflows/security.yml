@@ -26,7 +26,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -61,6 +61,9 @@ jobs:
 
       - name: Validate prophecy archive and local translation
         run: node --test scripts/prophecy-metrics.test.mjs scripts/prophecy-data.test.mjs scripts/prophecy-archive.test.mjs scripts/local-translation.test.mjs scripts/translation-bridge.test.mjs scripts/trusted-devices.test.mjs
+
+      - name: Verify translation accuracy, long passages, grammar and quotes
+        run: node --test scripts/translation-accuracy.test.mjs scripts/long-text.test.mjs scripts/grammar.test.mjs scripts/quote-edits.test.mjs
 
       - name: Validate Bible data and search
         run: npm run test:bible
