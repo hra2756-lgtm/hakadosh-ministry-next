@@ -7,6 +7,7 @@ import { getBlogPage } from '../lib/blog'
 import { localizePost } from '../lib/blog-data.mjs'
 import { BlogDate } from './components/blog-content'
 import { PanelArt } from './components/panel-art'
+import glow from './components/panel-glow.module.css'
 import { readArchive, workflowStatuses } from '../lib/prophecy-data.mjs'
 import { label, prophecyTypes } from '../lib/prophecy-archive.mjs'
 import { getChannelVideos, getPlaylist } from '../lib/youtube'
@@ -191,12 +192,11 @@ export default async function HomePage() {
         </video>
       </div>
       <div className={styles.identity}>
-        <div className={styles.emblem}>
+        <button type="button" className={styles.emblem} data-hub-video-control
+          data-play={copy.play} data-pause={copy.pause} data-replay={copy.replay}
+          aria-controls="hub-intro" aria-label={copy.play}>
           <Image src="/favicon.png" alt="" width={160} height={160} priority />
-          <button type="button" className={styles.videoControl} hidden data-hub-video-control
-            data-play={copy.play} data-pause={copy.pause} data-replay={copy.replay}
-            aria-controls="hub-intro" aria-label={copy.play}>▶</button>
-        </div>
+        </button>
         <h1>Hakadosh Ministry</h1>
         <p>{copy.intro}</p>
       </div>
@@ -217,7 +217,10 @@ export default async function HomePage() {
             </button>
           ))}
         </div>
-        <VerseCard verse={verse} language={language} />
+        <div className={styles.verseGlow}>
+          <span className={glow.lights} aria-hidden="true" data-continuous />
+          <VerseCard verse={verse} language={language} />
+        </div>
       </section>
       <section className={styles.latest} aria-labelledby="hub-latest" data-hub-rail>
         <div className={styles.sectionHeading}>

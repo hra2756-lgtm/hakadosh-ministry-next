@@ -1,6 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { scriptureShare, scriptureShareLinks, scriptureImageModel } from '../src/lib/scripture-share.mjs'
+import { scriptureFrame } from '../src/lib/scripture-frame.mjs'
+
+test('portrait downloads and landscape previews carry the self-contained Gospel frame', () => {
+  for (const [portrait, width, height] of [[true, 1080, 1920], [false, 1200, 630]]) {
+    const svg = scriptureFrame(portrait)
+    assert.ok(svg.includes(`viewBox="0 0 ${width} ${height}"`))
+    assert.equal(svg.match(/href="#corner"/g).length, 4)
+    assert.match(svg, /href="#sky"/)
+    assert.doesNotMatch(svg, /href="(?!#)/)
+  }
+})
 
 test('sharing preserves the complete selection and explicit language in stable public links', () => {
   const share = scriptureShare('Matthew 24:1-3', 'en')
@@ -35,6 +46,7 @@ test('short passages fit; long images label excerpts without truncating the shar
   assert.equal(model.excerpt, false)
   assert.ok(model.lines.join(' ').includes('The LORD is my shepherd'))
   const long = scriptureShare('Psalm 119', 'en')
+  assert.ok(model.fontSize > scriptureImageModel(long, true).fontSize)
   assert.equal(long.rows.length, 176)
   for (const portrait of [false, true]) {
     const image = scriptureImageModel(long, portrait)
@@ -44,6 +56,16 @@ test('short passages fit; long images label excerpts without truncating the shar
   }
   assert.equal(long.rows.length, 176)
   assert.equal(new URL(long.url).searchParams.get('q'), 'PSA 119')
+})
+
+test('portrait fallback leaves room for wide words in English and Spanish', () => {
+  for (const [query, language] of [['John 13:34', 'en'], ['Mateo 6:31', 'es']]) {
+    const share = scriptureShare(query, language)
+    const model = scriptureImageModel(share, true)
+    assert.equal(model.excerpt, false)
+    assert.equal(model.lines.join(' '), `${share.rows[0].verse} ${share.rows[0].text}`.replace(/\s+/g, ' ').trim())
+    assert.ok(model.fontSize <= 76 && model.fontSize > 50)
+  }
 })
 
 test('multiple chapters retain identifying references in the image', () => {

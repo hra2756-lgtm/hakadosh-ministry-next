@@ -105,7 +105,7 @@ export default async function GospelPage({ searchParams }) {
           <div className="bible-reading-panel" data-frame="paper">
             <PanelArt />
             <div className="bible-reading-top">
-            {singleChapter && <header className="bible-chapter-heading"><h3>{reference(selectedBook, selectedChapter, verseLabel)}</h3><p>{t.version}</p>
+            {singleChapter && <header className="bible-chapter-heading"><h3>{reference(selectedBook, selectedChapter, verseLabel)}</h3>
             </header>}
             </div>
             <div className="bible-passages" data-bible-passages data-language={language}>
@@ -124,6 +124,7 @@ export default async function GospelPage({ searchParams }) {
               </div>
               <p>{t.highlightHelp}</p><p data-highlight-status role="status" aria-live="polite" />
             </div>
+            {(singleChapter || share) && <p className="bible-reading-version">{t.version}</p>}
             {(singleChapter || share) && <div className="bible-reading-footer">
               {singleChapter && selectedChapter > 1 ? <a href={chapterHref(selectedBook.id, selectedChapter - 1)}>← {t.previousChapter}</a> : <span />}
               {share && <ScriptureShare share={share} text={t} />}

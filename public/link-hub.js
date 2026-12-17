@@ -12,28 +12,22 @@
     const videoControl = hero.querySelector('[data-hub-video-control]')
 
     function updateVideoControl() {
-      videoControl.textContent = video.ended ? '↻' : video.paused ? '▶' : 'Ⅱ'
       const { play, pause, replay } = videoControl.dataset
       videoControl.setAttribute('aria-label', video.ended ? replay : video.paused ? play : pause)
+      hero.toggleAttribute('data-hub-playing', !video.paused && !video.ended)
     }
 
-    videoControl.hidden = false
     videoControl.addEventListener('click', () => {
+      if (video.ended) video.currentTime = 0
       if (video.paused || video.ended) video.play().catch(updateVideoControl)
       else video.pause()
     })
-    video.addEventListener('playing', () => {
-      hero.setAttribute('data-hub-playing', '')
-      updateVideoControl()
-    })
+    video.addEventListener('playing', updateVideoControl)
     video.addEventListener('pause', updateVideoControl)
-    video.addEventListener('ended', () => {
-      hero.removeAttribute('data-hub-playing')
-      updateVideoControl()
-    })
+    video.addEventListener('ended', updateVideoControl)
     video.addEventListener('error', () => {
       hero.removeAttribute('data-hub-playing')
-      videoControl.hidden = true
+      videoControl.disabled = true
     })
     if (!reduceMotion.matches) video.play().catch(updateVideoControl)
 

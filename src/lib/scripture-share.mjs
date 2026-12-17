@@ -20,7 +20,7 @@ export function scriptureShare(query, language) {
     path: `/gospel/share?${params}`,
     url: `${SITE_ORIGIN}/gospel/share?${params}`,
     // New editions must not reuse cached images of the previous translations.
-    image: `/gospel/share/image?${params}&edition=${language === 'es' ? 'bes-2026' : 'bsb-3'}&layout=3`,
+    image: `/gospel/share/image?${params}&edition=${language === 'es' ? 'bes-2026' : 'bsb-3'}&layout=4`,
     reader: `/gospel/open?${params}`,
   }
 }
@@ -47,13 +47,19 @@ function wrap(text, width) {
 // Keep the text readable at social-preview sizes. Long selections are explicitly
 // marked as excerpts; the link always retains the entire requested passage.
 export function scriptureImageModel(share, portrait = false) {
-  const width = portrait ? 56 : 72
+  // Short portraits can use larger type. Reserve a line between verses.
+  const textLength = share.rows.reduce((total, row) => total + row.text.length + 6, 0)
+  let width = portrait ? Math.min(56, Math.max(20, Math.ceil(Math.sqrt(textLength * 2.6)))) : 72
   const maxLines = portrait ? 23 : 9
   const oneChapter = new Set(share.rows.map(row => `${row.book}.${row.chapter}`)).size === 1
+  const verseText = row => `${oneChapter ? row.verse : row.reference}  ${row.text}`
+  if (width < 56 && share.rows.reduce((count, row) => count + wrap(verseText(row), width).length + 1, -1) > maxLines) {
+    width = 56
+  }
   const lines = []
   let included = 0
   for (const row of share.rows) {
-    const next = wrap(`${oneChapter ? row.verse : row.reference}  ${row.text}`, width)
+    const next = wrap(verseText(row), width)
     const gap = lines.length ? 1 : 0
     if (lines.length + gap + next.length > maxLines) {
       if (!lines.length) lines.push(...next.slice(0, maxLines - 1), '…')
@@ -63,5 +69,7 @@ export function scriptureImageModel(share, portrait = false) {
     lines.push(...next)
     included++
   }
-  return { lines, excerpt: included < share.rows.length, title: share.title.length > 85 ? `${share.title.slice(0, 82)}…` : share.title }
+  // Allow 0.6 em per character across the 910px portrait text area.
+  const fontSize = portrait ? Math.min(Math.floor(910 / (width * 0.6)), Math.floor(900 / lines.length)) : 26
+  return { lines, fontSize, excerpt: included < share.rows.length, title: share.title.length > 85 ? `${share.title.slice(0, 82)}…` : share.title }
 }

@@ -208,7 +208,6 @@ body .blog-discovery .blog-heading h1,
 body .blog-discovery .blog-search label,
 body .blog-discovery .blog-search a,
 body .youtube-channel-header .youtube-channel-copy h1 a,
-body .youtube-channel-header .youtube-channel-url,
 body .social-card :is(h3, .social-handle, .social-arrow) {
   color: #f5dc93;
 }
@@ -230,20 +229,13 @@ body .social-card .social-description {
   .blog-discovery .blog-search input[type="search"] { padding-inline: 8px; }
   .blog-discovery input:placeholder-shown::-webkit-search-cancel-button { display: none; }
   .blog-discovery .blog-search input::placeholder { font-size: .75rem; }
-  .youtube-channel-header .youtube-channel-url { font-size: .85rem; }
-}
-.youtube-channel-header .hero-button-secondary {
-  background: #470310;
-  color: #ffe8ac;
-  border-color: #e3bf72;
 }
 .social-card .social-cta {
   background: linear-gradient(105deg, #a076253f, #e6c76b14);
   color: #efd38b;
   border-color: #a48c50;
 }
-.social-card:is(:hover, :focus-visible) .social-cta,
-.youtube-channel-header .hero-button-secondary:is(:hover, :focus-visible) {
+.social-card:is(:hover, :focus-visible) .social-cta {
   background: #372c17;
   border-color: #ffe4a0;
   color: #ffe4a0;

@@ -13,9 +13,10 @@ export function GET(request) {
   const explicitQuery = params.get('q') || ''
   const query = explicitQuery ? (explicitQuery.length <= MAX_BIBLE_QUERY_LENGTH ? explicitQuery : '') : book && /^\d{1,3}$/.test(chapter) && /^\d{1,3}(?:-\d{1,3})?$/.test(verse) ? `${book.id} ${chapter}:${verse}` : ''
   const valid = query && searchBible(query, language).type === 'passage'
-  const destination = new URL('/gospel', request.url)
-  if (valid) destination.searchParams.set('q', query)
-  const response = NextResponse.redirect(destination, 303)
+  // Keep the reader on the host that received the language cookie, even when
+  // the local server normalizes 127.0.0.1 to localhost.
+  const destination = valid ? `/gospel?${new URLSearchParams({ q: query })}` : '/gospel'
+  const response = new NextResponse(null, { status: 303, headers: { Location: destination } })
   response.headers.set('Cache-Control', 'private, no-store')
   response.cookies.set(LANGUAGE_COOKIE, language, { path: '/', maxAge: 31536000, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:' })
   return response

@@ -9,16 +9,17 @@
       const canvas = document.createElement('canvas')
       canvas.width = 1080; canvas.height = 1920
       const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1080, 1920)
-      ctx.beginPath(); ctx.roundRect(24, 24, 1032, 1872, 64)
-      ctx.fillStyle = '#f4eedf'; ctx.fill()
-      ctx.strokeStyle = '#a48c50'; ctx.lineWidth = 4; ctx.stroke()
+      const frame = new Image()
+      const logo = new Image()
+      frame.src = '/gospel/share/frame'
+      logo.src = '/favicon.png'
+      await Promise.all([frame.decode(), logo.decode()])
+      ctx.drawImage(frame, 0, 0, canvas.width, canvas.height)
 
-      const palette = {yellow:'#eed77e',pink:'#efb0c8',blue:'#a9c9f3',green:'#b9d59b'}
-      const spanish = panel.closest('[lang="es"]') || panel.querySelector('[data-language="es"]')
+      const spanish = (panel.querySelector('[data-bible-passages]')?.dataset.language || panel.closest('[lang]')?.lang) === 'es'
       const heading = panel.querySelector('.bible-chapter-heading')
       const title = heading?.querySelector('h3,h1')?.textContent || (spanish ? 'Escrituras' : 'Scriptures')
-      const version = heading?.querySelector('p')?.textContent || tools.dataset.title.match(/\(([^)]+)\)$/)?.[1] || ''
+      const version = panel.querySelector('.bible-reading-version').textContent
       const ink = '#29251d'
       const colorFor = verse => verse.dataset.testament === 'new' ? '#793044' : '#27466a'
       ctx.textBaseline = 'top'
@@ -46,21 +47,24 @@
       const plain = text => [...text].map(char=>({char}))
       let titleSize=116, titleLines=wrap(plain(title),titleSize)
       while(titleLines.length>2 && titleSize>72){titleSize-=4;titleLines=wrap(plain(title),titleSize)}
-      let y=80
+      if(titleLines.length>3) {
+        titleLines=titleLines.slice(0,3)
+        titleLines[2]=[...titleLines[2].slice(0,-3),{char:'…'}]
+      }
+      let y=108
       ctx.font=titleSize+'px Georgia';ctx.fillStyle=colorFor(verses[0])
       for(const line of titleLines){ctx.fillText(line.map(c=>c.char).join(''),80,y);y+=titleSize*1.16}
-      y+=20;ctx.font='30px Arial';ctx.fillStyle='#625845';ctx.fillText(version,80,y,920)
-      y+=64;ctx.fillStyle='#a48c50';ctx.fillRect(80,y,920,2);y+=46
-      const top=y,bottom=1600
+      y+=20;ctx.fillStyle='#a48c50';ctx.fillRect(80,y,920,2);y+=46
+      const top=y,bottom=1560
       const groups = [...panel.querySelectorAll('[data-passage-title]')]
       const entries=(groups.length ? groups : verses).map(group=>{
         const chars=[]
         const members=groups.length ? [...group.querySelectorAll('.bible-verse')] : [group]
         for(const verse of members){
-          for(const char of verse.querySelector('.bible-verse-number')?.textContent || '')chars.push({char,sup:true})
+          const number = verse.dataset.photoNumber || verse.querySelector('.bible-verse-number')?.textContent || ''
+          for(const char of number)chars.push({char,sup:true})
           chars.push({char:' '})
-          const walker=document.createTreeWalker(verse.querySelector('p'),NodeFilter.SHOW_TEXT)
-          while(walker.nextNode())for(const char of walker.currentNode.textContent){const mark=walker.currentNode.parentElement.closest('mark');chars.push({char,color:mark ? palette[mark.dataset.highlightColor] || palette.yellow : null})}
+          for(const char of verse.querySelector('p').textContent)chars.push({char})
           if(verse !== members.at(-1))chars.push({char:' ',paragraphBreak:true})
         }
         return {chars,reference:group.dataset.passageTitle || '',color:colorFor(group)}
@@ -81,18 +85,19 @@
           if(!line.length){y+=size*.65;continue}
           if(y+size*1.42>bottom){cropped=true;break outer}
           let x=80
-          for(const item of line){if(item.color){ctx.fillStyle=item.color;ctx.fillRect(x,y+4,item.width+1,size*1.08)}ctx.fillStyle=ink;ctx.font=(item.sup ? size*.52 : size)+'px Georgia';ctx.fillText(item.char,x,y+(item.sup ? 0 : size*.12));x+=item.width}
+          for(const item of line){ctx.fillStyle=item.sup ? entry.color : ink;ctx.font=(item.sup ? size*.52 : size)+'px Georgia';ctx.fillText(item.char,x,y+(item.sup ? 0 : size*.12));x+=item.width}
           y+=size*1.42
         }
         y+=size*.65
       }
-      if(cropped){ctx.font='48px Georgia';ctx.fillStyle=ink;ctx.fillText('…',80,1605)}
-      if(cropped){ctx.font='26px Arial';ctx.fillStyle='#625845';ctx.fillText(spanish ? 'Extracto · Lee el pasaje completo en nuestro sitio' : 'Excerpt · Read the full passage on our website',80,1670,920)}
-      ctx.fillStyle='#a48c50';ctx.fillRect(80,1720,920,2)
-      const logo = new Image(); logo.src = '/favicon.png'; await logo.decode()
-      ctx.drawImage(logo, 492, 1740, 96, 96)
-      ctx.font = '28px Arial'; ctx.fillStyle = '#29251d'; ctx.textAlign = 'center'
-      ctx.fillText('www.hakadoshministry.com', 540, 1850)
+      if(cropped){ctx.font='48px Georgia';ctx.fillStyle=ink;ctx.fillText('…',80,1560)}
+      if(cropped){ctx.font='26px Arial';ctx.fillStyle='#625845';ctx.fillText(spanish ? 'Extracto · Lee el pasaje completo en nuestro sitio' : 'Excerpt · Read the full passage on our website',80,1610,920)}
+      ctx.fillStyle='#a48c50';ctx.fillRect(80,1660,920,2)
+      ctx.textAlign='center';ctx.font='30px Arial';ctx.fillStyle='#625845'
+      ctx.fillText(version,540,1684,920)
+      ctx.drawImage(logo, 492, 1730, 96, 96)
+      ctx.font = '28px Arial'; ctx.fillStyle = ink
+      ctx.fillText('www.hakadoshministry.com', 540, 1838)
       return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('image')), 'image/png'))
     }
     for (const tools of document.querySelectorAll('[data-scripture-share]')) {
@@ -110,7 +115,13 @@
         button.setAttribute('aria-busy', 'true')
         status.textContent = tools.dataset.preparing
         try {
-          const blob = await passagePhoto(tools)
+          // Some phone browsers cannot rasterize SVG in a canvas. The public
+          // portrait endpoint uses the same frame and the same canonical text.
+          const blob = await passagePhoto(tools).catch(async () => {
+            const response = await fetch(tools.dataset.image)
+            if (!response.ok || !response.headers.get('content-type')?.startsWith('image/png')) throw new Error('image')
+            return response.blob()
+          })
           if (!blob.size || blob.size > 10000000) throw new Error('image')
           const file = new File([blob], 'hakadosh-scripture.png', { type: 'image/png' })
           if (instagram && navigator.share && navigator.canShare?.({ files: [file] })) {
