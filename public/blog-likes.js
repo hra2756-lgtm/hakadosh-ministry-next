@@ -31,10 +31,12 @@
           liked = result.liked
           known = true
           button.setAttribute('aria-pressed', String(liked))
-          button.setAttribute('aria-label', liked ? text.unlike : text.label)
+          button.title = liked ? text.unlike : text.label
           label.textContent = liked ? text.liked : text.like
-          count.textContent = new Intl.NumberFormat(document.documentElement.lang).format(result.count)
-          button.setAttribute('aria-label', `${liked ? text.unlike : text.label}: ${count.textContent} ${result.count === 1 ? text.singular : text.plural}`)
+          const total = new Intl.NumberFormat(document.documentElement.lang).format(result.count)
+          count.toggleAttribute('data-overflow', result.count > 999)
+          count.textContent = result.count > 999 ? '999+' : total
+          button.setAttribute('aria-label', `${liked ? text.unlike : text.label}: ${total} ${result.count === 1 ? text.singular : text.plural}`)
           status.classList.add('blog-status-hidden')
           status.textContent = writing ? (liked ? text.saved : text.removed) : ''
         } catch (error) {
@@ -42,6 +44,7 @@
           known = false
           count.textContent = '—'
           label.textContent = text.retry
+          button.title = text.retry
           button.setAttribute('aria-label', text.retry)
           status.classList.remove('blog-status-hidden')
           status.textContent = error.message === 'limited' ? text.limited : text.error

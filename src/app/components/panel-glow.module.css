@@ -1,0 +1,46 @@
+.lights {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lights::before,
+.lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 20deg, #ffb514, #ff315a, #b033ff, #2c67ff, #00e4ff, #19ef9a, #ffb514);
+  filter: blur(clamp(12px, 2vw, 28px));
+}
+
+.lights::after {
+  background: conic-gradient(from 60deg, #15ddff, #36ec8b, #ffba25, #fd3169, #a942ff, #2959ff, #15ddff);
+  opacity: .06;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights[data-continuous],
+  [data-playing] .lights {
+    animation: pulse var(--measure) ease-in-out infinite;
+  }
+
+  .lights[data-continuous]::after,
+  [data-playing] .lights::after {
+    animation: colors calc(var(--measure) * 2) ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: .86; }
+  16%, 41%, 66%, 91% { opacity: .58; }
+}
+
+@keyframes colors {
+  0%, 100% { opacity: .06; }
+  37.5% { opacity: .93; }
+  62.5% { opacity: .38; }
+  75% { opacity: .76; }
+}

@@ -32,6 +32,8 @@
 }
 
 .languageSwitch {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: stretch;
   gap: 2px;
@@ -103,13 +105,18 @@
 }
 
 .emblem {
-  position: relative;
   display: grid;
   width: clamp(106px, 13vw, 146px);
   aspect-ratio: 1;
   place-items: center;
   margin-bottom: 19px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
+
+.emblem:disabled { cursor: default; }
 
 .emblem img {
   width: 100%;
@@ -118,25 +125,15 @@
   border-radius: 50%;
   filter: sepia(.3);
   box-shadow: 0 0 0 7px #f3cf7b16, 0 0 46px #f1c6683d;
-  transition: opacity .75s ease;
+  transition: opacity .75s ease, box-shadow .2s ease;
+}
+
+.emblem:enabled:is(:hover, :focus-visible) img {
+  box-shadow: 0 0 0 7px #f3cf7b26, 0 0 46px #f1c66878;
 }
 
 .hero[data-hub-playing] .emblem img {
   opacity: 0;
-}
-
-.videoControl {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--hub-line);
-  border-radius: 50%;
-  background: #18130eef;
-  color: var(--hub-gold);
-  font: 700 .85rem/1 Arial, sans-serif;
-  cursor: pointer;
 }
 
 .identity h1 {
@@ -164,6 +161,9 @@
 }
 
 .shortcuts .shortcut {
+  --icon-size: clamp(23px, 3vw, 29px);
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -179,17 +179,45 @@
   line-height: 1.2;
 }
 
+.shortcut[href='/gospel'] { --light: #227aff; }
+.shortcut[href='/blog'] { --light: #ac4aff; }
+.shortcut[href='/prophecy-archive'] { --light: #ffbd19; }
+.shortcut[href^='/youtube-'] { --light: #ff202f; }
+.shortcut[href='/music'] { --light: #fff; }
+.shortcut[href='/contact'] { --light: #16e988; }
+
+/* Center the colored light on the symbol even when its label wraps. */
+.shortcut::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: calc(5px + var(--icon-size) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(66px, 14vw, 104px);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(ellipse 49% 5%, var(--light), transparent 95%),
+    radial-gradient(closest-side, transparent, var(--light) 25%, 46%, transparent);
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+
+.shortcut:is(:hover, :focus-visible, :active)::before { opacity: .82; }
+.shortcut:active::before { transition: none; }
+
 .shortcut svg {
-  width: clamp(23px, 3vw, 29px);
-  height: clamp(23px, 3vw, 29px);
+  width: var(--icon-size);
+  height: var(--icon-size);
   color: var(--hub-gold);
   filter: drop-shadow(0 0 6px #ecbd4b32);
   transition: filter .2s ease, color .2s ease;
 }
 
-.shortcut:is(:hover, :focus-visible) svg {
+.shortcut:is(:hover, :focus-visible, :active) svg {
   color: #fff1c0;
-  filter: drop-shadow(0 0 8px #f0ca62b0);
+  filter: drop-shadow(0 1px 1.25px #160f03) drop-shadow(0 0 8px #f0ca62b0);
 }
 
 .content {
@@ -208,6 +236,13 @@
 .daily {
   max-width: 680px;
   margin-inline: auto;
+}
+
+.verseGlow {
+  --measure: 6s;
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
 }
 
 .daily .verseCard h2 {
@@ -477,7 +512,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroVideo, .emblem img, .shortcut svg { transition: none; }
+  .heroVideo, .emblem img, .shortcut svg, .shortcut::before { transition: none; }
 }
 
 /* Camera-style carousel: a raised central card and overlapping previews. */

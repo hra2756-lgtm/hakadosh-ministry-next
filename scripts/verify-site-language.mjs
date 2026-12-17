@@ -87,12 +87,14 @@ for (const language of ['en', 'es']) {
       assert.ok(html.includes(`list=${youtubeChannels[channel].videos}`), 'Direct gallery routes must retain their own playlists')
       const channelActions = html.match(/<nav class="youtube-channel-actions"[\s\S]*?<\/nav>/)?.[0]
       assert.ok(channelActions, 'Missing channel buttons')
+      assert.equal((channelActions.match(/<a /g) || []).length, 3, 'Expected two playlist tabs and Subscribe')
+      assert.ok(!html.includes(`>youtube.com/${youtubeChannels[channel].handle}`), 'Duplicate channel URL in the gallery')
       for (const tab of ['videos', 'shorts']) {
         assert.ok(channelActions.includes(`href="${route}?playlist=${tab}#youtube-watch"`), 'Wrong playlist tab destination')
-        assert.ok(channelActions.includes(`>${translations[language].youtube[tab]}</a>`), 'Wrong translated playlist label')
+        assert.ok(channelActions.includes(`<span>${translations[language].youtube[tab]}</span>`), 'Wrong translated playlist label')
       }
       assert.ok(channelActions.includes(`href="https://www.youtube.com/channel/${youtubeChannels[channel].channelId}?sub_confirmation=1"`), 'Wrong subscription destination')
-      assert.ok(channelActions.includes(`>${translations[language].youtube.subscribe}<!-- --> ↗</a>`), 'Wrong translated subscription label')
+      assert.ok(channelActions.includes(`<span>${translations[language].youtube.subscribe}</span>`), 'Wrong translated subscription label')
       assert.ok(html.includes(`href="https://www.youtube.com/${youtubeChannels[channel].handle}"`), 'Wrong external channel destination')
     } else if (route === '/gospel') {
       assert.ok(html.includes(gospelText[language].intro), 'Wrong Gospel introduction')

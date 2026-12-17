@@ -1,23 +1,10 @@
 import { getLanguage, getPageMetadata } from '../../lib/language'
 import { getContactConfig, MINISTRY_EMAIL, SOCIAL_LINKS } from '../../lib/contact-config.mjs'
 import { PanelArt } from '../components/panel-art'
+import { PlatformIcon } from '../components/platform-icon'
 
 export async function generateMetadata() {
   return getPageMetadata('contact')
-}
-
-function PlatformIcon({ platform }) {
-  return platform === 'instagram' ? (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <rect x="5" y="5" width="38" height="38" rx="11" stroke="currentColor" strokeWidth="3" />
-      <circle cx="24" cy="24" r="9" stroke="currentColor" strokeWidth="3" />
-      <circle cx="35" cy="13" r="2.5" fill="currentColor" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.49h2.039L6.487 3.24H4.3l13.31 17.403Z" />
-    </svg>
-  )
 }
 
 export default async function Page() {

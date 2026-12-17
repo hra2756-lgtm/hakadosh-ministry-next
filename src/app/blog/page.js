@@ -17,7 +17,15 @@ function Card({post,featured,text,language,tone}) {
   <h2 lang={post.language}><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
   {post.language!==language&&<p className="blog-language-note">{text.fallback}</p>}
   <p className="blog-excerpt" lang={post.language}>{post.excerpt}</p>
-  <a className="hero-button hero-button-secondary" href={`/blog/${post.slug}`}>{text.read} →</a>
+  <a className="blog-read" href={`/blog/${post.slug}`}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14" />
+    </svg>
+    {text.read}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12h16m-7-7 7 7-7 7" />
+    </svg>
+  </a>
   <BlogActions post={post} text={text}/>
  </div></article>
 }

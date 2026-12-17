@@ -38,10 +38,28 @@ export default async function YouTubeGallery({ language, searchParams = {} }) {
         </div>
         {!statistics && <p className="youtube-statistics-note">{text.statisticsUnavailable}</p>}
         <p className="youtube-channel-description">{text.subtitle}</p>
-        <a className="youtube-channel-url" href={channelUrl} target="_blank" rel="noopener noreferrer">youtube.com/{channel.handle} ↗</a>
         <nav className="youtube-channel-actions" aria-label={text.queue}>
-          {['videos', 'shorts'].map(tab => <a key={tab} className={`hero-button ${kind === tab ? 'hero-button-primary' : 'hero-button-secondary'}`} aria-current={kind === tab ? 'page' : undefined} href={`${path}?playlist=${tab}#youtube-watch`}>{text[tab]}</a>)}
-          <a className="hero-button hero-button-secondary youtube-subscribe" href={`https://www.youtube.com/channel/${channel.channelId}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer">{text.subscribe} ↗</a>
+          {['videos', 'shorts'].map(tab => (
+            <a key={tab} aria-current={kind === tab ? 'page' : undefined} href={`${path}?playlist=${tab}#youtube-watch`}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                {tab === 'videos' ? (
+                  <path fillRule="evenodd" d="M5 4h14a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Zm5 4.3v7.4l6.4-3.7Z" />
+                ) : (
+                  <path fillRule="evenodd" d="M14.8 1.6a4 4 0 0 1 3.8 7l-2.5 1.3a4 4 0 0 1 2.5 7.5l-9.4 5a4 4 0 0 1-3.8-7l2.5-1.3a4 4 0 0 1-2.5-7.5Zm-5 7.1v6.6l5.7-3.3Z" />
+                )}
+              </svg>
+              <span>{text[tab]}</span>
+            </a>
+          ))}
+          <a className="youtube-subscribe" href={`https://www.youtube.com/channel/${channel.channelId}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#c40724" aria-hidden="true">
+              <path d="M10.5 3a1.5 1.5 0 0 1 3 0v.7A7 7 0 0 1 19 10.5c0 3.3.8 4.4 1.9 5.8a1.1 1.1 0 0 1-.9 1.8H4a1.1 1.1 0 0 1-.9-1.8C4.2 14.9 5 13.8 5 10.5a7 7 0 0 1 5.5-6.8ZM9 19.5h6a3.1 3.1 0 0 1-6 0Z" />
+            </svg>
+            <span>{text.subscribe}</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
         </nav>
       </div>
     </header>
