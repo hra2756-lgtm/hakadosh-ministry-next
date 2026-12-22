@@ -102,7 +102,6 @@
       }
       // Only the initial document supplies executable scripts.
       doc.querySelectorAll('script, noscript').forEach(node => node.remove())
-      const chartExpanded = main.querySelector('[data-chart-toggle]')?.getAttribute('aria-expanded') === 'true'
       if (main.querySelector('[data-archive-search][open]')) {
         content.querySelector('[data-archive-search]')?.setAttribute('open', '')
       }
@@ -129,7 +128,7 @@
       if (historyMode === 'push' && url.href !== location.href) history.pushState(null, '', url)
       if (historyMode === 'replace' && url.href !== location.href) history.replaceState(null, '', url)
       rendered = location.pathname + location.search
-      document.dispatchEvent(new CustomEvent('ministry:page-ready', { detail: { chartExpanded } }))
+      document.dispatchEvent(new CustomEvent('ministry:page-ready'))
       if (changedPage && !url.hash && historyMode === 'push') {
         window.scrollTo({ top: 0, behavior: 'instant' })
         main.tabIndex = -1

@@ -26,10 +26,11 @@ export default async function PostPage({ params }) {
   const text = blogText[language]
   const { slug } = await params
   const result = await getBlogPost(slug)
-  if (!result.ok) return <section className="blog-shell"><a className="blog-back" href="/blog">← {text.back}</a><p className="blog-empty" role="status">{text.unavailable}</p></section>
+  if (!result.ok) return <section className="blog-shell"><p className="content-eyebrow">Hakadosh Ministry · Blog</p><a className="blog-back" href="/blog">← {text.back}</a><p className="blog-empty" role="status">{text.unavailable}</p></section>
   const post = localizePost(result.result, language)
   if (!post) notFound()
   return <article className="blog-article">
+    <p className="content-eyebrow">Hakadosh Ministry · Blog</p>
     <a className="blog-back" href="/blog">← {text.back}</a>
     <header className="blog-heading">
       <div className="blog-meta"><span>{text.categories[post.category]}</span><BlogDate post={post} language={language} /></div>

@@ -3,8 +3,9 @@
     // Render the visible, trusted passage locally: personal highlights never leave
     // the browser and are never put into publicly cached social-preview URLs.
     async function passagePhoto(tools) {
-      const panel = tools.closest('.bible-reading-panel')
-      const verses = [...(panel?.querySelectorAll('.bible-verse') || [])]
+      const panel = tools.closest('.bible-reading-panel, [data-daily-verse]')
+      const daily = panel?.dataset.dailyVerse
+      const verses = [...(panel?.querySelectorAll(daily ? 'blockquote[data-photo-number]' : '.bible-verse') || [])]
       if (!verses.length) throw new Error('passage')
       const canvas = document.createElement('canvas')
       canvas.width = 1080; canvas.height = 1920
@@ -18,10 +19,10 @@
 
       const spanish = (panel.querySelector('[data-bible-passages]')?.dataset.language || panel.closest('[lang]')?.lang) === 'es'
       const heading = panel.querySelector('.bible-chapter-heading')
-      const title = heading?.querySelector('h3,h1')?.textContent || (spanish ? 'Escrituras' : 'Scriptures')
-      const version = panel.querySelector('.bible-reading-version').textContent
+      const title = daily || heading?.querySelector('h3,h1')?.textContent || (spanish ? 'Escrituras' : 'Scriptures')
+      const version = panel.dataset.version || panel.querySelector('.bible-reading-version').textContent
       const ink = '#29251d'
-      const colorFor = verse => verse.dataset.testament === 'new' ? '#793044' : '#27466a'
+      const colorFor = verse => (verse.dataset.testament || panel.dataset.testament) === 'new' ? '#793044' : '#27466a'
       ctx.textBaseline = 'top'
       function wrap(chars,size,width=920) {
         ctx.font = size+'px Georgia'
@@ -64,7 +65,8 @@
           const number = verse.dataset.photoNumber || verse.querySelector('.bible-verse-number')?.textContent || ''
           for(const char of number)chars.push({char,sup:true})
           chars.push({char:' '})
-          for(const char of verse.querySelector('p').textContent)chars.push({char})
+          const body = daily ? verse : verse.querySelector('p')
+          for(const char of body.textContent)chars.push({char})
           if(verse !== members.at(-1))chars.push({char:' ',paragraphBreak:true})
         }
         return {chars,reference:group.dataset.passageTitle || '',color:colorFor(group)}

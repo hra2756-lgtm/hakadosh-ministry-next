@@ -53,7 +53,7 @@ export default async function GospelPage({ searchParams }) {
 
   return <div className="gospel-page">
     <header className="gospel-heading">
-      <p className="gospel-eyebrow">{t.eyebrow}</p>
+      <p className="content-eyebrow">{t.eyebrow}</p>
       <p>{t.intro}</p>
       <span className="gospel-edition">{t.version}</span>
     </header>

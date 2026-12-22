@@ -1,5 +1,6 @@
 export const blogText = {
   en: {
+    archive: 'Archive', all: 'All', more: 'More revelations', previousPost: 'Previous post', nextPost: 'Next post',
     title: 'Words of Wisdom', intro: 'A place to pause, reflect on Scripture, and draw closer to Jesus Christ.',
     resource: 'Open accompanying resource', search: 'Search revelations', searchHint: 'Title, words, or date (YYYY-MM-DD)', month: 'Month', allMonths: 'All months', from: 'From', to: 'To', apply: 'Search', clear: 'Clear filters', noMatches: 'No revelations match these filters.', older: 'Previous revelations', latest: 'Latest Revelation', read: 'Read Revelation', empty: 'A new chapter is coming.',
     emptyBody: 'Revelations on faith, prayer, and walking with Christ will appear here soon.',
@@ -17,6 +18,7 @@ export const blogText = {
     categories: { reflection: 'Daily Revelation', faith: 'Faith', prayer: 'Prayer', testimony: 'Testimony' },
   },
   es: {
+    archive: 'Archivo', all: 'Todos', more: 'Más revelaciones', previousPost: 'Publicación anterior', nextPost: 'Publicación siguiente',
     title: 'Palabras de sabiduría', intro: 'Un lugar para detenerte, reflexionar en las Escrituras y acercarte a Cristo Jesús.',
     resource: 'Abrir recurso complementario', search: 'Buscar revelaciones', searchHint: 'Título, palabras o fecha (AAAA-MM-DD)', month: 'Mes', allMonths: 'Todos los meses', from: 'Desde', to: 'Hasta', apply: 'Buscar', clear: 'Quitar filtros', noMatches: 'No hay revelaciones con estos filtros.', older: 'Revelaciones anteriores', latest: 'Revelación más reciente', read: 'Leer revelación', empty: 'Un nuevo capítulo está por comenzar.',
     emptyBody: 'Pronto encontrarás aquí revelaciones sobre la fe, la oración y el caminar con Cristo.',

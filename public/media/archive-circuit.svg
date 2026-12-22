@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 200" fill="none">
+  <defs>
+    <linearGradient id="trace">
+      <stop stop-color="#edbd59" stop-opacity="0"/>
+      <stop offset=".44" stop-color="#ffdc85" stop-opacity=".46"/>
+      <stop offset=".8" stop-color="#f8c150" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#d5983e" stop-opacity=".15"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffad0"/>
+      <stop offset=".2" stop-color="#ffcf5c" stop-opacity=".63"/>
+      <stop offset="1" stop-color="#f3ac21" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spark">
+      <circle r="22" fill="url(#glow)"/>
+      <path d="M0-21 1.6-2 15 0 1.6 2 0 21-1.6 2-15 0-1.6-2Z" fill="#fffbd9"/>
+    </g>
+    <g id="node">
+      <circle r="5" stroke="#ecc372" stroke-width=".7"/>
+      <circle r="2" fill="#ffe195"/>
+    </g>
+  </defs>
+  <g stroke="url(#trace)" stroke-linejoin="round" stroke-width=".85">
+    <path d="M0 10H147L194 57H311L353 15H446L503 72H592L636 28H700"/>
+    <path d="M0 19H142L189 66H315L357 24H442L499 81H610L642 49H700"/>
+    <path d="M36 33H136L177 74H319L340 53H411L452 94H584L626 136H700"/>
+    <path d="M38 98H224L250 124H375L422 77H554L619 12H700M68 145H175L218 102H318L351 69H407"/>
+    <path d="M2 105Q233-9 565 45L700 72M1 109Q228-6 565 50L700 78" stroke-dasharray="1 5" stroke-width="1.8"/>
+    <path d="M65 2 190 47 268 21 344 70 416 34 509 57 572 15 659 69" stroke-width=".65"/>
+  </g>
+  <use href="#node" x="194" y="57"/><use href="#node" x="311" y="57"/>
+  <use href="#node" x="446" y="15"/><use href="#node" x="554" y="77"/>
+  <use href="#node" x="636" y="28"/><use href="#node" x="584" y="94"/>
+  <use href="#spark" transform="translate(268 21) scale(.66)"/>
+  <use href="#spark" transform="translate(411 53) scale(.52)"/>
+  <use href="#spark" x="509" y="57"/>
+  <use href="#spark" transform="translate(572 15) scale(.4)"/>
+  <use href="#spark" transform="translate(659 69) scale(.49)"/>
+</svg>

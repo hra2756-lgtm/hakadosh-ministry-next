@@ -1,6 +1,7 @@
 import { scriptureShareLinks, scriptureImageModel } from '../../lib/scripture-share.mjs'
 import { PlatformIcon } from './platform-icon'
 import { ShareLinks } from './share-links'
+import './scripture-share.css'
 
 export function ScriptureShare({ share, text }) {
   const links = scriptureShareLinks(share)

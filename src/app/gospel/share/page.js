@@ -26,6 +26,7 @@ export default async function SharedScripturePage({ searchParams }) {
   const t = gospelText[share.language]
   const singleChapter = share.rows.every(row => row.book === share.rows[0].book && row.chapter === share.rows[0].chapter)
   return <article className="gospel-page scripture-share-page" lang={share.language}>
+    <p className="content-eyebrow">{t.eyebrow}</p>
     <div className="bible-reading-panel" data-frame="paper">
       <PanelArt />
       <header className="bible-chapter-heading"><h1>{share.title}</h1></header>

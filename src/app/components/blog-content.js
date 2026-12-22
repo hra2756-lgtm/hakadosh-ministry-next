@@ -3,8 +3,11 @@ import { isNewTestament } from '../../lib/bible.mjs'
 import { safeHttpsUrl } from '../../lib/blog-data.mjs'
 import { scriptureSegments, inlineScriptureBlocks } from '../../lib/scripture-links.mjs'
 
-export function BlogImage({ post, priority = false }) {
-  return post.image ? <img className="blog-image" src={post.image} alt={post.alt} loading={priority ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" /> : null
+export function BlogImage({ post, priority = false, thumbnail = false }) {
+  if (!post.image) return null
+  const src = new URL(post.image)
+  if (thumbnail) src.searchParams.set('w', '320')
+  return <img className="blog-image" src={src.href} alt={thumbnail ? '' : post.alt} loading={priority ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" />
 }
 
 export function BlogDate({ post, language }) {
