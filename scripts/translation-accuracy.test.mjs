@@ -31,6 +31,37 @@ const faithful={verdict:'faithful'}
 const signal=new AbortController().signal
 const block=text=>({_type:'block',style:'normal',children:[{_type:'span',text,marks:['strong']}]})
 
+test('retry an empty formatted fragment in smaller groups and audit the complete paragraph',async()=>{
+  const spans=['We ', 'pray ', 'together.'].map((text,i)=>({id:String(i+7),text}))
+  const previous={source:'Our family.',target:'Nuestra familia.'}
+  const model=local(({targets,pairs,context,before,after})=>{
+    if(pairs){
+      assert.deepEqual(pairs.map(p=>p.candidate),['Nosotros','oramos','juntos.'])
+      return faithful
+    }
+    if(targets.length===4)return {0:'Nuestra familia.',1:'Nosotros',2:'oramos juntos.',3:''}
+    assert.deepEqual(context,previous)
+    if(targets.length===2){
+      assert.equal(after,'together.')
+      return {0:'Nosotros',1:'oramos'}
+    }
+    assert.equal(before,'We pray')
+    assert.deepEqual(targets,[{id:'0',text:'together.'}])
+    return {0:'juntos.'}
+  })
+  const result=await translatePayload({from:'en',to:'es',groups:[spans],previous,continuations:[true]},signal,model.fetcher)
+  assert.deepEqual(result.translations,{7:'Nosotros ',8:'oramos ',9:'juntos.'})
+  assert.equal(result.report.verified,1)
+  assert.equal(model.calls.length,4)
+})
+
+test('a failed retry for the last fragment still prevents any partial translation',async()=>{
+  const model=local(({targets})=>targets.length>1?{0:'Hola',1:''}:{0:targets[0].text==='Hello'?'Hola':''})
+  const groups=[[{id:'0',text:'Hello '},{id:'1',text:'world.'}]]
+  await assert.rejects(translatePayload({from:'en',to:'es',groups},signal,model.fetcher),/invalid text twice/)
+  assert.equal(model.calls.length,3)
+})
+
 test('facts recognize bilingual Scripture references, dates and percentages and detect mismatches',()=>{
   const source='On March 3, 2026, 10% read 1 John 4:1-3 and Psalm 91:1. #Faith https://example.org/a'
   const target='El 3 de marzo de 2026, el 10 % leyó 1 Juan 4:1-3 y Salmo 91:1. #Fe https://example.org/a'

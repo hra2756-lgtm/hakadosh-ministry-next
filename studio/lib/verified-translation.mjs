@@ -32,19 +32,40 @@ async function generate(send,system,data,batch,failure){
   // across a split. Discard that slot, even if its translation differs.
   // Use consecutive numeric IDs on the wire. JavaScript serializes numeric
   // object keys before named keys, which must never reorder the schema.
-  const offset=data.context.source?1:0
-  const targets=batch.map(({text},i)=>({id:String(i+offset),text}))
-  if(offset)targets.unshift({id:'0',text:data.context.source})
-  const schema=objectSchema(Object.fromEntries(targets.map(({id})=>[id,{type:'string'}])))
-  for(let attempt=0;attempt<2;attempt++){
-    const output=await send('translated_segments',schema,system,{...data,context:undefined,targets},4096)
+  async function attempt(items,prompt,input,prefix){
+    const offset=prefix?1:0
+    const targets=items.map(({text},i)=>({id:String(i+offset),text}))
+    if(prefix)targets.unshift({id:'0',text:prefix})
+    const schema=objectSchema(Object.fromEntries(targets.map(({id})=>[id,{type:'string'}])))
+    const output=await send('translated_segments',schema,prompt,{...input,targets},4096)
     if(output&&typeof output==='object'&&!Array.isArray(output)&&Object.keys(output).length===targets.length&&
        targets.every(({id,text})=>typeof output[id]==='string'&&output[id].trim()&&
          output[id].length<=Math.max(1000,text.length*8)&&!/[\r\n]/.test(output[id].trim()))){
-      return Object.fromEntries(batch.map(({id},i)=>[id,output[i+offset].trim()]))
+      return Object.fromEntries(items.map(({id},i)=>[id,output[i+offset].trim()]))
     }
   }
-  throw Error(failure+'LM Studio returned incomplete or invalid text twice. Nothing was changed.')
+  const initial=await attempt(batch,system,{...data,context:undefined},data.context.source)
+  if(initial)return initial
+
+  // At temperature zero an identical retry can repeat the same empty slot.
+  // Retry each half once with neighboring text as context only. The caller
+  // audits the reassembled section, including every original span, as usual.
+  const prompt=system+' Each ID must have its own nonempty single-line translation, even for a short fragment or punctuation. Never translate context, before or after into the output.'
+  const size=Math.ceil(batch.length/2)
+  const result={}
+  for(let start=0;start<batch.length;start+=size){
+    const items=batch.slice(start,start+size)
+    const input={
+      context:data.context,glossary:data.glossary,
+      before:batch.slice(0,start).map(item=>item.text).join(' '),
+      after:batch.slice(start+size).map(item=>item.text).join(' '),
+      correction:data.correction&&{...data.correction,previous:data.correction.previous.slice(start,start+size)},
+    }
+    const retry=await attempt(items,prompt,input)
+    if(!retry)throw Error(failure+'LM Studio returned incomplete or invalid text twice. Nothing was changed.')
+    Object.assign(result,retry)
+  }
+  return result
 }
 
 async function verify(send,from,language,context,batch,output,glossary){
