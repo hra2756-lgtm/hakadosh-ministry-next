@@ -2,7 +2,7 @@
   let initialRead = Promise.resolve()
   function mount() {
     document.querySelectorAll('[data-blog-likes]').forEach(widget => {
-      if (widget.dataset.ready) return
+      if (widget.dataset.ready || widget.closest('.blog-feature[hidden]')) return
       widget.dataset.ready = 'true'
       widget.hidden = false
       const button = widget.querySelector('button')
@@ -61,5 +61,6 @@
     })
   }
   mount()
+  document.addEventListener('ministry:blog-feature', mount)
   document.addEventListener('ministry:page-ready', mount)
 })()

@@ -3,6 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getLanguage } from '../lib/language'
 import { getDailyPassage, isNewTestament, passageHref } from '../lib/bible.mjs'
+import { gospelText } from '../lib/gospel-translations.mjs'
+import { scriptureShare } from '../lib/scripture-share.mjs'
+import { ScriptureShare } from './components/scripture-share'
 import { getBlogPage } from '../lib/blog'
 import { localizePost } from '../lib/blog-data.mjs'
 import { BlogDate } from './components/blog-content'
@@ -85,25 +88,31 @@ function Arrow() {
 
 function VerseCard({ verse, language }) {
   const [before, after] = hubText[language].daily.split('o')
-  return <Link
+  const share = scriptureShare(`${verse.book} ${verse.chapter}:${verse.verse}`, language)
+  const text = gospelText[language]
+  return <div
     className={styles.verseCard}
     data-frame="paper"
     data-gold-glow
     data-testament={isNewTestament(verse.book) ? 'new' : 'old'}
-    href={passageHref(verse.book, verse.chapter, verse.verse, language)}
+    data-daily-verse={verse.reference}
+    data-version={text.version}
     lang={language}
   >
     <PanelArt />
-    <h2 id="hub-daily" aria-label={hubText[language].daily}>
-      {before}<span className={styles.verseStar}>o</span>{after}
-    </h2>
-    <span className={styles.verseLanguage}>{channelLabels[language]}</span>
-    <blockquote>{verse.text}</blockquote>
-    <span className={styles.verseReference}>
-      <span>{verse.reference} <small>{language === 'es' ? 'BES' : 'BSB'}</small></span>
+    <Link className={styles.verseReading} href={passageHref(verse.book, verse.chapter, verse.verse, language)}>
+      <h2 id="hub-daily" aria-label={hubText[language].daily}>
+        {before}<span className={styles.verseStar}>o</span>{after}
+      </h2>
+      <span className={styles.verseLanguage}>{channelLabels[language]}</span>
+      <blockquote data-photo-number={verse.verse}>{verse.text}</blockquote>
+      <span className={styles.verseReference}>
+        {verse.reference} <small>{language === 'es' ? 'BES' : 'BSB'}</small>
+      </span>
       <Arrow />
-    </span>
-  </Link>
+    </Link>
+    {share && <ScriptureShare share={share} text={text} />}
+  </div>
 }
 
 function VideoCard({ video, href, language, copy }) {
@@ -185,6 +194,7 @@ export default async function HomePage() {
 
   return <div className={styles.hub} data-link-hub>
     <script src="/link-hub.js" defer />
+    <script src="/gospel-share.js" defer />
     <header className={styles.hero} data-hub-hero>
       <div className={styles.heroMedia} aria-hidden="true">
         <video id="hub-intro" className={styles.heroVideo} muted playsInline preload="none" tabIndex={-1} data-hub-video>

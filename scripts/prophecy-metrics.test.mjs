@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {prophecyMetrics,boardPage} from '../src/lib/prophecy-metrics.mjs'
+import {prophecyMetrics,boardPage,workflowSlices} from '../src/lib/prophecy-metrics.mjs'
+test('status links and chart share the same workflow counts, including empty stages',()=>{
+ const metrics=prophecyMetrics([{workflow:'open'},{workflow:'inReview'},{workflow:'open'}])
+ const slices=workflowSlices(metrics,'en')
+ assert.deepEqual(slices.map(({key,count})=>[key,count]),[['open',2],['followUp',0],['inReview',1],['closed',0]])
+ assert.deepEqual(workflowSlices(metrics,'es').map(s=>s.label),['Abiertas','Seguimiento','En movimiento','Cerradas'])
+ assert.equal(slices.reduce((sum,s)=>sum+s.count,0),metrics.total)
+})
 test('accuracy counts only explicit decided closed outcomes, including a real zero',()=>{
  const records=[{workflow:'open',fulfillment:'fulfilled'},{workflow:'followUp'},{workflow:'inReview'},...['fulfilled','fulfilled','notFulfilled','inconclusive',undefined].map(fulfillment=>({workflow:'closed',fulfillment}))]
  const m=prophecyMetrics(records)

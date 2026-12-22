@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <div className="connect-shell">
       <header className="connect-intro">
-        <p className="content-eyebrow">{text.nav.contact}</p>
+        <p className="content-eyebrow">Hakadosh Ministry · {text.nav.contact}</p>
         <h2 className="connect-title">{text.pages.contact.title}</h2>
         <p className="content-copy">{text.pages.contact.body}</p>
         <span className="connect-divider" aria-hidden="true" />

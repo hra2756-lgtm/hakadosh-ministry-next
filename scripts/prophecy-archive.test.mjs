@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { archiveFilters, filterArchive, sampleRecords } from '../src/lib/prophecy-archive.mjs'
+import { archiveFilters, archiveByYear, filterArchive, sampleRecords } from '../src/lib/prophecy-archive.mjs'
+
+test('year pills are newest first and count search matches across years', () => {
+  const records = sampleRecords.toReversed().map(record => ({...record, workflow:'open'}))
+  assert.deepEqual(archiveByYear(records, archiveFilters()).choices, [
+    {year:'', count:7}, {year:'2026', count:4}, {year:'2025', count:2}, {year:'2024', count:1},
+  ])
+  assert.deepEqual(archiveByYear([], archiveFilters()).choices, [{year:'', count:0}])
+  const params = {workflow:'open', topic:'church', sort:'oldest'}
+  const selected = archiveByYear(records, archiveFilters({...params, year:'2026'}))
+  assert.deepEqual(selected.entries.map(r=>r.id), ['01'])
+  assert.deepEqual(selected.choices.map(c=>c.count), [2,1,1,0])
+  assert.deepEqual(archiveByYear(records, archiveFilters(params)).entries.map(r=>r.id), ['05','01'])
+  assert.equal(archiveByYear(records, archiveFilters({...params, year:'2025', from:'2026-01-01'})).entries.length, 0)
+})
 
 test('archive combines topic, type, year and inclusive date filters', () => {
   const results = filterArchive(sampleRecords, archiveFilters({topic:'church',type:'intercession',year:'2026',from:'2026-12-01',to:'2026-12-01'}))

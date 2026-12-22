@@ -29,8 +29,9 @@ export const archiveText = {
     intro: 'Remember what was shared. Follow the journey. Examine the evidence.',
     verse: '“Test all things. Hold fast to what is good.”', reference: '1 Thessalonians 5:20–21',
     preview: 'LOCAL DESIGN PREVIEW', previewNote: 'Illustrative entries only — these are not prophecies or reported outcomes from Hakadosh Ministry.',
-    entries: 'Sample records', topicCount: 'Topics', yearCount: 'Years covered', updates: 'Dated follow-ups',
     search: 'Search the archive', placeholder: 'A word, year, topic or message…',
+    searchAndAccuracy: 'Search the archive and view the accuracy chart',
+    accuracy: 'Accuracy chart', accuracyScope: 'All published entries. Filters do not change this chart.',
     year: 'Year shared', allYears: 'All years', type: 'Type of prophecy', allTypes: 'All types',
     status: 'Status', allStatuses: 'All statuses', from: 'Shared from', to: 'Shared through',
     group: 'Group by', byTopic: 'Topic', byYear: 'Year', chronology: 'Timeline',
@@ -55,8 +56,9 @@ export const archiveText = {
     intro: 'Recuerda lo compartido. Sigue el camino. Examina la evidencia.',
     verse: '“Examínenlo todo y quédense con lo bueno.”', reference: '1 Tesalonicenses 5:20–21',
     preview: 'VISTA PREVIA LOCAL', previewNote: 'Solo ejemplos de diseño: no son profecías ni resultados reportados por Hakadosh Ministry.',
-    entries: 'Registros de ejemplo', topicCount: 'Temas', yearCount: 'Años incluidos', updates: 'Seguimientos fechados',
     search: 'Buscar en el archivo', placeholder: 'Una palabra, año, tema o mensaje…',
+    searchAndAccuracy: 'Buscar en el archivo y ver el gráfico de precisión',
+    accuracy: 'Gráfico de precisión', accuracyScope: 'Todas las entradas publicadas. Los filtros no cambian este gráfico.',
     year: 'Año compartido', allYears: 'Todos los años', type: 'Tipo de profecía', allTypes: 'Todos los tipos',
     status: 'Estado', allStatuses: 'Todos los estados', from: 'Compartida desde', to: 'Compartida hasta',
     group: 'Agrupar por', byTopic: 'Tema', byYear: 'Año', chronology: 'Cronología',
@@ -104,6 +106,19 @@ export function archiveFilters(params = {}) {
     sort: params.sort === 'oldest' ? 'oldest' : 'newest',
   }
 }
+export function archiveByYear(records, filters) {
+  // Count matches before applying the year, so the other years stay selectable.
+  const matches = filterArchive(records, {...filters, year: ''})
+  const grouped = new Map(records.map(record => [record.sharedAt.slice(0, 4), []]))
+  if (filters.year) grouped.set(filters.year, [])
+  for (const record of matches) grouped.get(record.sharedAt.slice(0, 4)).push(record)
+  const years = [...grouped.keys()].sort().reverse().map(year => ({year, count: grouped.get(year).length}))
+  return {
+    choices: [{year: '', count: matches.length}, ...years],
+    entries: filters.year ? grouped.get(filters.year) : matches,
+  }
+}
+
 export function filterArchive(records, filters) {
   const terms = normalizeArchiveSearch(filters.q).split(' ').filter(Boolean)
   return records.filter(r => {

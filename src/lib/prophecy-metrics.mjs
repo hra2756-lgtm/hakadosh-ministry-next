@@ -12,6 +12,14 @@ export function prophecyMetrics(records=[]) {
   const decided=outcomes.fulfilled+outcomes.notFulfilled
   return {workflow,outcomes,chartOutcomes,unclassified,total:records.length,decided,accuracy:decided?Math.round(outcomes.fulfilled/decided*1000)/10:null}
 }
+export function workflowSlices(metrics,language='en') {
+  const labels=language==='es'?['Abiertas','Seguimiento','En movimiento','Cerradas']:['Open','Follow Up','In Motion','Closed']
+  const colors=['#36a875','#477ce0','#a36bd4','#e4c465']
+  return ['open','followUp','inReview','closed'].map((key,i)=>({
+    key,label:labels[i],color:colors[i],count:metrics.workflow[key],
+  }))
+}
+
 export function boardPage(records,stage,search='',limit=15) {
   const query=search.trim().replace(/^#/,'').toLowerCase()
   const matched=records.filter(r=>(r.workflow||'open')===stage&&[r.title?.en,r.title?.es,...(r.topics||[]),...(r.topicsEs||[])].join(' ').toLowerCase().includes(query)).sort((a,b)=>(b._createdAt||'').localeCompare(a._createdAt||'')||a.id.localeCompare(b.id))

@@ -13,7 +13,8 @@ export default async function LegalPage({params}){
  if(!Object.hasOwn(text.pages,document))notFound()
  const page=text.pages[document]
  return <article className="legal-shell">
-  <header className="legal-heading"><p className="content-eyebrow">Hakadosh Ministry · {text.label}</p><h1>{page.title}</h1><p>{page.intro}</p><p className="legal-date">{page.updated || text.updated}</p></header>
+  <p className="content-eyebrow">Hakadosh Ministry · {text.label}</p>
+  <header className="legal-heading"><h1>{page.title}</h1><p>{page.intro}</p><p className="legal-date">{page.updated || text.updated}</p></header>
   <div className="legal-layout">
    <nav className="legal-index" aria-label={language==='es'?'En esta página':'On this page'}><p>{language==='es'?'En esta página':'On this page'}</p>{page.sections.map(([heading],i)=><a href={`#section-${i+1}`} key={heading}>{String(i+1).padStart(2,'0')} · {heading}</a>)}</nav>
    <div className="legal-copy">{page.sections.map(([heading,body],i)=><section id={`section-${i+1}`} key={heading}><h2><span>{String(i+1).padStart(2,'0')}</span>{heading}</h2><p>{body}</p></section>)}

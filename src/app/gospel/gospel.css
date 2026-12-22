@@ -1,8 +1,7 @@
-.gospel-page{max-width:1320px;margin:auto;padding:32px 32px 70px;text-align:left;color:#e8e4d9;}
+.gospel-page{max-width:1320px;margin:auto;padding:16px 32px 70px;text-align:left;color:#e8e4d9;}
 .gospel-heading{text-align:center;margin-bottom:24px;}
 .gospel-eyebrow{color:#d9b85f;font-size:.78rem;letter-spacing:2.4px;text-transform:uppercase;font-weight:700;}
-.gospel-heading>p:not(.gospel-eyebrow){color:#c9c3b4;line-height:1.7;font-size:.95rem;}
-.gospel-heading>.gospel-eyebrow{margin-bottom:14px;}
+.gospel-heading>p:not(.content-eyebrow){color:#c9c3b4;line-height:1.7;font-size:.95rem;}
 .gospel-edition{display:inline-block;margin-top:18px;border:1px solid #b59642;border-radius:30px;padding:8px 12px;font-size:.76rem;color:#e6c76b;}
 /* Gilded frame and sky are separate from the interactive search and chapter picker. */
 .bible-search-panel{
@@ -173,7 +172,7 @@
   .bible-browse-form>div:first-child{flex:1;}
   .bible-search-panel .panel-art::before,.bible-search-panel .panel-art::after{background-size:82% 100%;}
 }
-@media(max-width:800px){.gospel-page{padding:36px 18px 50px;}.bible-layout{grid-template-columns:1fr;}.bible-library{order:2;}.bible-book-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px;}.bible-reading-panel{padding:24px;}}
+@media(max-width:800px){.gospel-page{padding:12px 18px 50px;}.bible-layout{grid-template-columns:1fr;}.bible-library{order:2;}.bible-book-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px;}.bible-reading-panel{padding:24px;}}
 @media(max-width:620px){
   .bible-search-panel{--corner:75px;padding:20px 24px 30px;}
   .bible-search-panel .panel-art::before,.bible-search-panel .panel-art::after{
@@ -222,13 +221,6 @@
 .gospel-page :is(.bible-library,.bible-welcome,.bible-reading-panel,.bible-recommendation,.bible-notice){border-color:var(--ministry-border);}
 .gospel-page :is(.bible-library summary,.bible-chapter-heading,.bible-chapter-navigation,.bible-license){border-color:var(--ministry-border);}
 
-.scripture-share{margin:20px 0;}
-.scripture-share-buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
-.scripture-share-buttons .scripture-instagram{background:radial-gradient(circle at 29% 105%,#ffdc80 4%,#fcaf45 19%,#fd1d1d 40%,#c13584 63%,#833ab4 80%,#405de6 100%);}
-.scripture-share-buttons .scripture-camera svg{width:31px;height:31px;}
-.scripture-share-buttons a:focus-visible{outline:2px solid var(--ministry-ink);outline-offset:3px;}
-.scripture-share-status,.scripture-share-help{font-size:.8rem;color:var(--ministry-paper-muted);line-height:1.6;margin-top:10px;}
-.scripture-share-status:empty{display:none;}
 .bible-reading-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:end;border-bottom:2px solid var(--ministry-border);padding-bottom:22px;margin-bottom:22px;}
 .gospel-page .bible-reading-top .bible-chapter-heading{border:0;padding:0;margin:0;}
 .bible-reading-top .bible-highlight-tools{margin:0;text-align:center;}
@@ -243,7 +235,7 @@
 .scripture-share-page{max-width:1000px;margin:auto;}
 .scripture-share-page h1{font:400 clamp(1.8rem,4vw,2.7rem)/1.3 Georgia,serif;overflow-wrap:anywhere;}
 .scripture-open-reader{margin-top:26px;}
-@media(max-width:520px){.scripture-share-buttons{gap:8px;}.bible-reading-version{text-align:center;}}
+@media(max-width:520px){.bible-reading-version{text-align:center;}}
 @media(max-width:375px){.bible-chapter-heading h3{font-size:clamp(1.75rem,9vw,2.5rem);text-wrap:balance;}}
 /* Testament colors retain the parchment reading surface and gold accents. */
 .bible-library details[data-testament="old"]{--book-surface:var(--ministry-navy);}

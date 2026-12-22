@@ -88,12 +88,12 @@
   --sky-opacity: .38;
   --sky-filter: grayscale(1) sepia(1) saturate(2);
 }
-/* The chart follows its filter. Each entry follows its own status only while open. */
-[data-frame="archive"][data-workflow="open"] { --status-wash: #124831; --status-filter: hue-rotate(-62deg); --dot: #48d994; }
-[data-frame="archive"][data-workflow="followUp"] { --status-wash: #182f60; --status-filter: none; --dot: #68a6ff; }
-[data-frame="archive"][data-workflow="inReview"] { --status-wash: #472968; --status-filter: hue-rotate(58deg); --dot: #c18aff; }
-[data-frame="archive"][data-workflow="closed"] { --status-wash: #594718; --status-filter: hue-rotate(195deg); --dot: #e4c465; }
-[data-frame="archive"][data-workflow]:is([data-accuracy], details[open]) {
+/* Tint matching entries while filtered, and individual entries when expanded. */
+[data-frame="archive"][data-workflow="open"], [data-workflow-link="open"] { --status-wash: #124831; --status-filter: hue-rotate(-62deg); --dot: #48d994; }
+[data-frame="archive"][data-workflow="followUp"], [data-workflow-link="followUp"] { --status-wash: #182f60; --status-filter: none; --dot: #68a6ff; }
+[data-frame="archive"][data-workflow="inReview"], [data-workflow-link="inReview"] { --status-wash: #472968; --status-filter: hue-rotate(58deg); --dot: #c18aff; }
+[data-frame="archive"][data-workflow="closed"], [data-workflow-link="closed"] { --status-wash: #594718; --status-filter: hue-rotate(195deg); --dot: #e4c465; }
+[data-frame="archive"][data-workflow]:is([data-accuracy], details[open], [data-workflow-filter] > details) {
   --wash: var(--status-wash);
   --sky-filter: var(--status-filter);
   --sky-opacity: .42;

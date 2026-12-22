@@ -1,5 +1,4 @@
-.music-shell{max-width:1160px;margin:0 auto;padding:28px 24px 80px;text-align:center;}
-.music-shell>.content-eyebrow{margin:0 0 30px;}
+.music-shell{max-width:1160px;margin:0 auto;padding:16px 24px 80px;text-align:center;}
 .music-stage{position:relative;isolation:isolate;}
 .music-aura{
   position:absolute;
@@ -60,7 +59,7 @@
   .music-playlist-button svg:last-child{width:16px;}
 }
 .music-panel a:focus-visible{outline:3px solid #ffe4a0;outline-offset:4px;}
-@media(max-width:640px){.music-shell{padding:32px 14px 60px;}.music-panel{padding:32px 21px;}.music-player{border-radius:8px;}}
+@media(max-width:640px){.music-shell{padding:12px 14px 60px;}.music-panel{padding:32px 21px;}.music-player{border-radius:8px;}}
 
 .music-listening{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:24px;text-align:left;scroll-margin-top:24px;}
 .music-queue{background:#080808;color:#f5eedc;border:1px solid #b9912c;border-radius:12px;padding:18px;max-height:560px;overflow:auto;scrollbar-color:#d4af37 #111;}

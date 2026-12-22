@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+  <defs>
+    <radialGradient id="cloud">
+      <stop stop-color="#a287ff" stop-opacity=".62"/>
+      <stop offset=".4" stop-color="#9c56ff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#6c3aff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fffde2"/>
+      <stop offset=".13" stop-color="#ffe594" stop-opacity=".94"/>
+      <stop offset=".4" stop-color="#ffc566" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffab53" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbit">
+      <stop stop-color="#dcc5ff" stop-opacity=".08"/>
+      <stop offset=".43" stop-color="#bcacff"/>
+      <stop offset=".72" stop-color="#ffe0ab" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#cca9ff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="beam">
+      <circle r="22" fill="url(#halo)"/>
+      <path fill="#fff7cb" d="M0-17 1-2 6-6 2-1 14 0 2 1 6 6 1 2 0 17-1 2-6 6-2 1-14 0-2-1-6-6-1-2Z"/>
+    </g>
+    <g id="point">
+      <circle r="8" fill="url(#cloud)"/>
+      <circle r="1.95" fill="#fff5ff"/>
+    </g>
+    <pattern id="dust" width="109" height="83" patternUnits="userSpaceOnUse" stroke-linecap="round">
+      <path stroke="#f6e5ff" stroke-width="1.1" d="M10 47h.1M73 7h.1M22 49h.1M34 65h.1M63 61h.1M56 33h.1M85 51h.1M93 76h.1M90 21h.1M42 19h.1M5 68h.1"/>
+      <path stroke="#ffe3a9" stroke-width="1.7" d="M66 44h.1M33 8h.1M17 73h.1M97 31h.1"/>
+    </pattern>
+  </defs>
+  <ellipse cx="172" cy="98" rx="196" ry="88" fill="url(#cloud)" transform="rotate(-14 172 98)"/>
+  <path fill="url(#dust)" d="M0 0h400v180H0z" opacity=".72"/>
+  <g stroke="url(#orbit)">
+    <path d="M-10 121Q123 244 389-15M-6 145Q84 196 375 59" stroke-width=".8"/>
+    <path d="M-10 127Q123 250 389-9M-8 153Q84 202 375 67" stroke-dasharray="1 5" stroke-width="1.65"/>
+    <path d="M-16 60Q129-23 367 48M-14 56Q129-27 367 44" stroke-width=".6"/>
+    <path d="M9 103 55 41 119 27 177 59 254 23 340 66 370 50M46 150 118 119 144 150 220 157 271 122 344 147" stroke-width=".65" opacity=".6"/>
+  </g>
+  <!-- The two intersecting arcs trace the ministry fish in starlight. -->
+  <path d="M64 91 105 66 142 56 182 62 225 90 263 118 254 91 267 63 225 90 179 116 140 124 102 114Z"
+    stroke="#ffe7a1" stroke-width="1.25" stroke-linejoin="round"/>
+  <g stroke="#ffe3a3" stroke-width=".65">
+    <circle cx="142" cy="56" r="12" opacity=".7"/>
+    <circle cx="142" cy="56" r="17" stroke-dasharray="1 4" opacity=".64"/>
+  </g>
+  <use href="#beam" x="142" y="56"/>
+  <use href="#beam" transform="translate(225 90) scale(.74)"/>
+  <use href="#beam" transform="translate(102 114) scale(.55)"/>
+  <use href="#beam" transform="translate(55 41) scale(.47)"/>
+  <use href="#beam" transform="translate(271 122) scale(.43)"/>
+  <use href="#point" x="64" y="91"/><use href="#point" x="105" y="66"/>
+  <use href="#point" x="182" y="62"/><use href="#point" x="263" y="118"/>
+  <use href="#point" x="254" y="91"/><use href="#point" x="267" y="63"/>
+  <use href="#point" x="179" y="116"/><use href="#point" x="140" y="124"/>
+  <circle cx="94" cy="90" r="2.5" fill="#ffe196"/>
+  <path stroke="#eee3ff" stroke-width="2.6" stroke-linecap="round" d="M119 27h.1M254 23h.1M340 66h.1M144 150h.1M220 157h.1M46 150h.1"/>
+</svg>

@@ -26,10 +26,7 @@
     },
     "@sanity/cli": "8.40.1",
     "tar": "8.1.2",
-    "ws": "8.23.0",
-    "css-select": {
-      "css-what": "8.1.0"
-    }
+    "ws": "8.23.0"
   },
   "dependencies": {
     "@portabletext/editor": "8.3.0",

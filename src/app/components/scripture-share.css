@@ -1,0 +1,8 @@
+.scripture-share{margin:20px 0;}
+.scripture-share-buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.scripture-share-buttons .scripture-instagram{background:radial-gradient(circle at 29% 105%,#ffdc80 4%,#fcaf45 19%,#fd1d1d 40%,#c13584 63%,#833ab4 80%,#405de6 100%);}
+.scripture-share-buttons .scripture-camera svg{width:31px;height:31px;}
+.scripture-share-buttons a:focus-visible{outline:2px solid var(--ministry-ink);outline-offset:3px;}
+.scripture-share-status,.scripture-share-help{font-size:.8rem;color:var(--ministry-paper-muted);line-height:1.6;margin-top:10px;}
+.scripture-share-status:empty{display:none;}
+@media(max-width:520px){.scripture-share-buttons{gap:8px;}}
