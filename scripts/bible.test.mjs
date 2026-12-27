@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bibles, dailyPassages, getDailyPassage, parseReferences, searchBible, passageHref, readablePassageQuery } from '../src/lib/bible.mjs'
+import { bibles, dailyPassageAt, dailyPassageCount, getDailyPassage, parseReferences, searchBible, passageHref, readablePassageQuery } from '../src/lib/bible.mjs'
+import { getVerseOfTheDay } from '../src/lib/verse-of-the-day.js'
 import manifest from '../src/data/bible/manifest.json' with { type: 'json' }
 import legacyAliases from '../src/data/bible/book-aliases.json' with { type: 'json' }
 
@@ -105,6 +106,18 @@ test('keyword search is accent/case insensitive, supports phrases and bounds pag
   const last = searchBible('love', 'en', 99999)
   assert.equal(last.page, last.pages)
   assert.ok(!first.rows.some(a => searchBible('amor', 'es', 2).rows.some(b => a.key === b.key)))
+})
+
+const dailyPassages = Array.from({ length: dailyPassageCount }, (_, index) => dailyPassageAt(index))
+
+test('daily selection preserves canonical ordering across chapter boundaries and numbering gaps', () => {
+  const ordered = bibles.en.flatMap(book => book.chapters.flatMap((verses, c) =>
+    verses.map(v => [book.id, c + 1, v.verse])))
+  assert.deepEqual(dailyPassages.map(({en}) => [en.book, en.chapter, en.verse]), ordered)
+  for (const date of ['2026-03-08T04:59:59Z', '2026-03-08T05:00:00Z', '2026-11-01T05:00:00Z', '2027-01-01T05:00:00Z']) {
+    const now = new Date(date)
+    assert.deepEqual(getDailyPassage(now), getVerseOfTheDay(dailyPassages, now))
+  }
 })
 
 test('every daily passage links to the exact same displayed text in both languages', () => {

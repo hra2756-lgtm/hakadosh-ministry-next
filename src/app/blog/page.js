@@ -5,7 +5,7 @@ import { getBlogCatalog } from '../../lib/blog'
 import { localizePost, pageNumber, BLOG_PAGE_SIZE } from '../../lib/blog-data.mjs'
 import { blogFilters, blogArchive, blogHref } from '../../lib/blog-search.mjs'
 import { blogText } from '../../lib/blog-translations.mjs'
-import { BlogDate, BlogImage } from '../components/blog-content'
+import { BlogDate, BlogImage } from '../components/blog-preview'
 import { BlogActions } from '../components/blog-actions'
 import { PanelArt } from '../components/panel-art'
 

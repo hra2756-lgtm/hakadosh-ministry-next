@@ -122,11 +122,13 @@ export function archiveByYear(records, filters) {
 export function filterArchive(records, filters) {
   const terms = normalizeArchiveSearch(filters.q).split(' ').filter(Boolean)
   return records.filter(r => {
-    const haystack = normalizeArchiveSearch([r.id, r.sharedAt, ...r.title, ...(r.description||[]), ...(r.message||[]), ...(r.result||[]), ...recordTags(r).flatMap(t=>[t.en,t.es,...(topics[t.en]||[])]), ...prophecyTypes[r.type], ...statuses[r.status], ...(r.followUps||[]).flatMap(u=>u.note), ...(r.evidenceLinks||[]).flatMap(e=>[...e.title,...e.context,e.publisher])].join(' '))
-    return (!filters.topic || recordTags(r).some(tag=>tag.key===filters.topic||tagKey(tag.es)===filters.topic)) && (!filters.type || r.type === filters.type) &&
+    const eligible = (!filters.topic || recordTags(r).some(tag=>tag.key===filters.topic||tagKey(tag.es)===filters.topic)) && (!filters.type || r.type === filters.type) &&
       (!filters.workflow || r.workflow === filters.workflow) &&
       (!filters.status || r.status === filters.status) && (!filters.year || r.sharedAt.startsWith(filters.year)) &&
-      (!filters.from || r.sharedAt >= filters.from) && (!filters.to || r.sharedAt <= filters.to) && terms.every(term => haystack.includes(term))
+      (!filters.from || r.sharedAt >= filters.from) && (!filters.to || r.sharedAt <= filters.to)
+    if (!eligible || !terms.length) return eligible
+    const haystack = normalizeArchiveSearch([r.id, r.sharedAt, ...r.title, ...(r.description||[]), ...(r.message||[]), ...(r.result||[]), ...recordTags(r).flatMap(t=>[t.en,t.es,...(topics[t.en]||[])]), ...prophecyTypes[r.type], ...statuses[r.status], ...(r.followUps||[]).flatMap(u=>u.note), ...(r.evidenceLinks||[]).flatMap(e=>[...e.title,...e.context,e.publisher])].join(' '))
+    return terms.every(term => haystack.includes(term))
   }).sort((a, b) => (filters.sort === 'oldest' ? 1 : -1) * a.sharedAt.localeCompare(b.sharedAt) || a.id.localeCompare(b.id))
 }
 

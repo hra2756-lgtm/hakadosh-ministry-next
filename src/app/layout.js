@@ -10,7 +10,7 @@ import { getLanguage } from '../lib/language'
 import { NavigationIcon } from './components/navigation-icon'
 import { PanelArt } from './components/panel-art'
 import { MinistryChat } from './components/ministry-chat'
-import { assistantEnabled } from '../lib/assistant-data.mjs'
+import { assistantEnabled } from '../lib/assistant-enabled.mjs'
 
 export async function generateMetadata() {
   const { text } = await getLanguage()

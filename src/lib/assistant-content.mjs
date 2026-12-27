@@ -1,29 +1,8 @@
-import { listQuery, localizePost } from './blog-data.mjs'
+import { localizePost } from './blog-data.mjs'
 import { normalize } from './bible.mjs'
 import { terms, relevance } from './assistant-data.mjs'
 
-// Paginate the public published perspective; no credentials or draft reads.
-export async function readPublishedPosts(fetchPage) {
-  const posts = [], seen = new Set()
-  let offset = 0, total = Infinity
-  while (offset < total) {
-    const request = listQuery(1)
-    request.params = { start: offset, end: offset + 100 }
-    const response = await fetchPage(request)
-    const page = response?.result
-    if (!response?.ok || !Array.isArray(page?.posts) || !Number.isSafeInteger(page.total) || page.total < 0) return { posts, complete: false }
-    total = page.total
-    if (!page.posts.length) return { posts, complete: offset >= total }
-    let added = 0
-    for (const post of page.posts) {
-      if (typeof post?._id !== 'string' || /^(drafts|versions)\./.test(post._id) || seen.has(post._id)) continue
-      seen.add(post._id); posts.push(post); added++
-    }
-    if (!added && offset < total) return { posts, complete: false }
-    offset += page.posts.length
-  }
-  return { posts, complete: true }
-}
+export { readPublishedPosts } from './blog-data.mjs'
 
 const aliases = [['faith','fe'], ['prayer','oracion','orar'], ['love','amor'], ['forgiveness','perdon'], ['wisdom','sabiduria'], ['hope','esperanza'], ['fear','miedo','temor'], ['salvation','salvacion'], ['money','dinero'], ['shepherd','pastor'], ['milk','leche']]
 export function contentWords(message) {

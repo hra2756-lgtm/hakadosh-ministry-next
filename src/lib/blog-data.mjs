@@ -35,11 +35,11 @@ export function localizePost(post, language = 'en', config = blogConfig()) {
   const contentLanguage = hasContent(language) ? language : hasContent(language === 'es' ? 'en' : 'es') ? (language === 'es' ? 'en' : 'es') : null
   if (!contentLanguage || !Number.isFinite(Date.parse(post.publishedAt))) return null
   const body = post.body[contentLanguage]
-  const plain = body.flatMap(block => (block.children || []).map(child => child.text || '')).join(' ')
+  const excerpt = post.excerpt?.[contentLanguage] || body.flatMap(block => (block.children || []).map(child => child.text || '')).join(' ')
   return {
     id: post._id, slug: post.slug, language: contentLanguage,
     title: post.title[contentLanguage].slice(0, 180),
-    excerpt: (post.excerpt?.[contentLanguage] || plain).slice(0, 300),
+    excerpt: excerpt.slice(0, 300),
     body, publishedAt: post.publishedAt,
     category: ['faith', 'prayer', 'testimony'].includes(post.category) ? post.category : 'reflection',
     image: imageUrl(post.image?.asset, config),
@@ -55,6 +55,29 @@ const projection = '{_id,"slug":slug.current,title,excerpt,body,publishedAt,cate
 export function listQuery(page) {
   const start = (page - 1) * BLOG_PAGE_SIZE
   return { query: `{"posts": *[${filter}] | order(publishedAt desc, _id asc)[$start...$end]${projection}, "total": count(*[${filter}])}`, params: { start, end: start + BLOG_PAGE_SIZE } }
+}
+
+// Paginate the public published perspective; no credentials or draft reads.
+export async function readPublishedPosts(fetchPage) {
+  const posts = [], seen = new Set()
+  let offset = 0, total = Infinity
+  while (offset < total) {
+    const request = listQuery(1)
+    request.params = { start: offset, end: offset + 100 }
+    const response = await fetchPage(request)
+    const page = response?.result
+    if (!response?.ok || !Array.isArray(page?.posts) || !Number.isSafeInteger(page.total) || page.total < 0) return { posts, complete: false }
+    total = page.total
+    if (!page.posts.length) return { posts, complete: offset >= total }
+    let added = 0
+    for (const post of page.posts) {
+      if (typeof post?._id !== 'string' || /^(drafts|versions)\./.test(post._id) || seen.has(post._id)) continue
+      seen.add(post._id); posts.push(post); added++
+    }
+    if (!added && offset < total) return { posts, complete: false }
+    offset += page.posts.length
+  }
+  return { posts, complete: true }
 }
 
 export function postQuery(slug) {

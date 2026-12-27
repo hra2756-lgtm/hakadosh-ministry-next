@@ -1,7 +1,7 @@
 import english from '../data/bible/en.json' with { type: 'json' }
 import spanish from '../data/bible/es.json' with { type: 'json' }
 import legacyAliases from '../data/bible/book-aliases.json' with { type: 'json' }
-import { getVerseOfTheDay } from './verse-of-the-day.js'
+import { getDailyIndex } from './verse-of-the-day.js'
 import { spanishDailyReference } from './bible-alignment.mjs'
 
 export const bibles = { en: english, es: spanish }
@@ -24,7 +24,10 @@ addAlias('salmo', 'PSA')
 for (const [alias, id] of Object.entries(legacyAliases)) addAlias(alias, id)
 for (const [alias, id] of Object.entries({ psalm: 'PSA', salmos: 'PSA', 'song of songs': 'SNG', 'cantar de los cantares': 'SNG', 'cantar de cantares': 'SNG', 'cantares': 'SNG', john: 'JHN', jn: 'JHN', '1 cor': '1CO', '2 cor': '2CO', '1 thes': '1TH', '2 thes': '2TH', '1 tim': '1TI', '2 tim': '2TI', '1 pet': '1PE', '2 pet': '2PE' })) addAlias(alias, id)
 const aliasList = [...aliases.keys()].sort((a, b) => b.length - a.length)
-export const findBook = (value, language = 'en') => bibles[language].find(book => book.id === aliases.get(compact(value)))
+export function findBook(value, language = 'en') {
+  const id = aliases.get(compact(value))
+  return bibles[language].find(book => book.id === id)
+}
 export const chapterHref = (book, chapter) => `/gospel?q=${encodeURIComponent(`${book} ${chapter}`)}`
 export const passageHref = (book, chapter, verse, language) => `/gospel/open?${new URLSearchParams({ book, chapter: String(chapter), verse: String(verse), lang: language })}`
 export const reference = (book, chapter, verse) => `${book.name} ${chapter}${verse ? `:${verse}` : ''}`
@@ -33,7 +36,21 @@ function row(book, chapter, verse) {
   return { ...verse, book: book.id, chapter, reference: reference(book, chapter, verse.verse), key: `${book.id}.${chapter}.${verse.verse}` }
 }
 
-const indexes = Object.fromEntries(Object.entries(bibles).map(([language, books]) => [language, books.flatMap(book => book.chapters.flatMap((verses, c) => verses.map(verse => ({ ...row(book, c + 1, verse), search: normalize(verse.text) }))))]))
+// Passage lookups never need a word index. Keep only the immutable source
+// positions and normalized text for languages actually searched on this worker.
+const indexes = new Map()
+function wordIndex(language) {
+  if (!indexes.has(language)) {
+    const entries = []
+    for (const book of bibles[language]) {
+      for (const [c, verses] of book.chapters.entries()) {
+        for (const verse of verses) entries.push({ book, chapter: c + 1, verse, search: normalize(verse.text) })
+      }
+    }
+    indexes.set(language, entries)
+  }
+  return indexes.get(language)
+}
 
 // Accept either language's names, canonical IDs, and common abbreviations.
 // Ranges keep the original translation's verse bridges intact.
@@ -109,10 +126,10 @@ export function searchBible(input, language = 'en', pageInput = 1) {
   }
   const tokens = (query.match(/"[^"]+"|[^\s"]+/g) || []).map(token => normalize(token.replaceAll('"', ''))).filter(Boolean)
   if (!tokens.length || tokens.some(t => t.length < 2)) return { type: 'error', error: 'short', query, rows: [] }
-  const matches = indexes[language].filter(v => tokens.every(token => v.search.includes(token)))
+  const matches = wordIndex(language).filter(v => tokens.every(token => v.search.includes(token)))
   const pages = Math.max(1, Math.ceil(matches.length / 40))
   const page = Math.min(pages, Math.max(1, /^\d{1,5}$/.test(String(pageInput)) ? Number(pageInput) : 1))
-  return { type: 'words', query, total: matches.length, page, pages, rows: matches.slice((page - 1) * 40, page * 40).map(({ search: _search, ...verse }) => verse) }
+  return { type: 'words', query, total: matches.length, page, pages, rows: matches.slice((page - 1) * 40, page * 40).map(v => row(v.book, v.chapter, v.verse)) }
 }
 
 // Keep stable book IDs in navigation URLs, but show localized full names to readers.
@@ -126,16 +143,36 @@ export function readablePassageQuery(result) {
   }).join('; ')
 }
 
-// Select a single verse with a complete one-to-one counterpart. Preserve the
-// original reference in each edition, including chapter-boundary differences.
-const dailyPassages = english.flatMap((book, i) => book.chapters.flatMap((verses, c) => verses.flatMap(v => {
-  const mapped = spanishDailyReference(book.id, c + 1, v.start)
-  if (!mapped) return []
-  const [chapter, number] = mapped
-  const esVerse = spanish[i].chapters[chapter - 1].find(item => item.start === number)
-  if (!esVerse) throw new Error(`Missing BES daily mapping: ${book.id} ${c + 1}:${v.verse}`)
-  return [{ en: { book: book.id, chapter: c + 1, verse: v.verse, text: v.text, reference: reference(book, c + 1, v.verse) }, es: { book: book.id, chapter, verse: esVerse.verse, text: esVerse.text, reference: reference(spanish[i], chapter, esVerse.verse) } }]
-})))
+// Every BSB verse has a BES counterpart. Count actual chapter lengths so
+// gaps in verse numbering never shift the daily selection.
+export const dailyPassageCount = english.reduce((total, book) =>
+  book.chapters.reduce((count, verses) => count + verses.length, total), 0)
 
-export const getDailyPassage = now => getVerseOfTheDay(dailyPassages, now)
-export { dailyPassages }
+function dailyVerse(book, chapter, verse) {
+  return { book: book.id, chapter, verse: verse.verse, text: verse.text, reference: reference(book, chapter, verse.verse) }
+}
+
+export function dailyPassageAt(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= dailyPassageCount) throw new RangeError('Invalid daily verse index')
+  for (const [i, book] of english.entries()) {
+    for (const [c, verses] of book.chapters.entries()) {
+      if (index >= verses.length) {
+        index -= verses.length
+        continue
+      }
+      const verse = verses[index]
+      const [chapter, number] = spanishDailyReference(book.id, c + 1, verse.start)
+      const counterpart = spanish[i].chapters[chapter - 1].find(item => item.start === number)
+      if (!counterpart) throw new Error(`Missing BES daily mapping: ${book.id} ${c + 1}:${verse.verse}`)
+      return { en: dailyVerse(book, c + 1, verse), es: dailyVerse(spanish[i], chapter, counterpart) }
+    }
+  }
+}
+
+// Retain one public pair per worker. Recompute the Eastern date on every request.
+let current
+export function getDailyPassage(now) {
+  const index = getDailyIndex(dailyPassageCount, now)
+  if (current?.index !== index) current = { index, pair: dailyPassageAt(index) }
+  return current.pair
+}

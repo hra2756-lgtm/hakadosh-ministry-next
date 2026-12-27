@@ -1,6 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
-import { blogConfig, fetchBlog, listQuery, postQuery, validSlug } from './blog-data.mjs'
+import { blogConfig, fetchBlog, listQuery, postQuery, readPublishedPosts, validSlug } from './blog-data.mjs'
 
 export const getBlogPage = cache(async page => {
   const response = await fetchBlog(blogConfig(), listQuery(page))
@@ -12,7 +12,7 @@ export const getBlogPost = cache(async slug => validSlug(slug)
   ? fetchBlog(blogConfig(), postQuery(slug)) : { ok: true, result: null })
 
 export const getBlogCatalog = cache(async () => {
-  const { readPublishedPosts } = await import('./assistant-content.mjs')
-  const result = await readPublishedPosts(request => fetchBlog(blogConfig(),request))
+  const config = blogConfig()
+  const result = await readPublishedPosts(request => fetchBlog(config, request))
   return {ok:result.complete,posts:result.posts}
 })
