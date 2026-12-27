@@ -3,7 +3,7 @@ import { normalize, parseReferences, searchBible } from './bible.mjs'
 import { findScriptureLinks } from './scripture-links.mjs'
 import { MINISTRY_EMAIL, SOCIAL_LINKS } from './contact-config.mjs'
 
-export const assistantEnabled = (env = process.env) => env.ASSISTANT_ENABLED === 'true' && ((!env.VERCEL && env.NODE_ENV === 'development') || (env.VERCEL === '1' && env.VERCEL_ENV === 'production'))
+export { assistantEnabled } from './assistant-enabled.mjs'
 export function uncertainAnswer(language) {
   return {
     answer: language === 'es'
@@ -25,7 +25,11 @@ export function validateChat(body) {
 
 const stop = new Set('what which how when where does about could would should have this that please bible ministry tell explain question with from your more know want help today que como cual cuando donde para sobre puede puedes quiero saber dice biblia ministerio explica explicar pregunta tiene este esta esto dios god jesus christ cristo senor lord scripture scriptures verse verses versiculo versiculos'.split(' '))
 export const terms = text => [...new Set(normalize(text).match(/[\p{L}]{3,}/gu) || [])].filter(word => !stop.has(word)).slice(0, 12)
-export const relevance = (text, words) => words.reduce((score, word) => score + (normalize(text).includes(word) ? 1 : 0), 0)
+export function relevance(text, words) {
+  if (!words.length) return 0
+  const normalized = normalize(text)
+  return words.reduce((score, word) => score + (normalized.includes(word) ? 1 : 0), 0)
+}
 export function relevantExcerpt(text, words) {
   const chunks = text.match(/[\s\S]{1,1300}(?:\s|$)/g) || [text.slice(0, 1300)]
   return chunks.sort((a, b) => relevance(b, words) - relevance(a, words))[0].trim()
@@ -49,7 +53,8 @@ const themes = [
 
 export function bibleSources(message, language) {
   const explicit = findScriptureLinks(message, language).map(link => new URL(link.href, 'https://local.invalid').searchParams.get('q'))
-  const queries = explicit.length ? explicit.slice(0, 3) : themes.filter(([pattern]) => pattern.test(normalize(message))).slice(0, 2).map(([, q]) => q)
+  const normalized = normalize(message)
+  const queries = explicit.length ? explicit.slice(0, 3) : themes.filter(([pattern]) => pattern.test(normalized)).slice(0, 2).map(([, q]) => q)
   if (!queries.length) queries.push(...rankedBibleReferences(message, language))
   const seen = new Set(), sources = []
   for (const query of queries) {

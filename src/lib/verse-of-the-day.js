@@ -41,20 +41,22 @@ export function getVerseOfTheDay(verses, now = new Date()) {
     return null
   }
 
-  if (verses.length === 1) {
-    return verses[0]
-  }
+  return verses[getDailyIndex(verses.length, now)]
+}
+
+export function getDailyIndex(count, now = new Date()) {
+  if (count === 1) return 0
 
   const todayKey = getDateKey(now)
   const previousDayKey = getPreviousDateKey(todayKey)
 
-  const previousIndex = getSeededIndex(previousDayKey, verses.length)
-  let todayIndex = getSeededIndex(todayKey, verses.length)
+  const previousIndex = getSeededIndex(previousDayKey, count)
+  let todayIndex = getSeededIndex(todayKey, count)
 
   if (todayIndex === previousIndex) {
-    const offset = (getSeededIndex(todayKey, verses.length - 1, 'offset') % (verses.length - 1)) + 1
-    todayIndex = (todayIndex + offset) % verses.length
+    const offset = getSeededIndex(todayKey, count - 1, 'offset') + 1
+    todayIndex = (todayIndex + offset) % count
   }
 
-  return verses[todayIndex]
+  return todayIndex
 }

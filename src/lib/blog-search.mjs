@@ -10,6 +10,7 @@ export function filterBlogPosts(posts, filters) {
  return posts.filter(post=>{
   const day=post.publishedAt?.slice(0,10)||''
   if(filters.month&&!day.startsWith(filters.month)||filters.from&&day<filters.from||filters.to&&day>filters.to)return false
+  if(!words.length)return true
   const text=normalizeSearch([post.title?.en,post.title?.es,post.excerpt?.en,post.excerpt?.es,day,...['en','es'].flatMap(lang=>(post.body?.[lang]||[]).flatMap(b=>(b.children||[]).map(c=>c.text||'')))].join(' '))
   return words.every(word=>text.includes(word))
  })
